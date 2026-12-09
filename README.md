@@ -30,13 +30,20 @@ Dann http://localhost:8000 öffnen.
 | `index.html` | App: Oberfläche, FSRS, Session-Logik |
 | `content/grammar.js` | Grammatik-Leiter (10 Stufen), Erklärungen mit Beispielen, Regeln für „Warum?“, Einstiegstest |
 | `content/kueche.js` | Kapitel 1 „Küche & Essen“: 10 Level, 80 Nomen, 40 Aspektpaare, 125 Grammatikaufgaben |
+| `content/zuhause.js` | Kapitel 2 „Zuhause“: 10 Level, 80 Nomen, 40 Aspektpaare, 124 Grammatikaufgaben (d126–d249) |
 | `tools/validate.py` | Prüfskript für alle polnischen Inhalte |
 | `tools/pruefbericht.md` | letzter Prüfbericht |
 | `tools/geprueft.tsv` | von Hand bestätigte Formen mit Begründung |
 | `sw.js` | Service Worker für Offline-Betrieb. **Bei jeder Änderung `VERSION` hochzählen**, sonst sehen installierte Apps die alte Fassung. |
 | `manifest.webmanifest`, `icons/` | Installation als App |
 
-Neue Kapitel: eine Datei `content/<kapitel>.js` nach dem Muster von `kueche.js` anlegen, in `index.html` und `sw.js` eintragen.
+Neue Kapitel: eine Datei `content/<kapitel>.js` nach dem Muster von `kueche.js` anlegen, in `index.html` und `sw.js` eintragen. Nomen- und Verb-IDs dürfen in keinem anderen Kapitel vorkommen, Aufgaben-IDs laufen fortlaufend weiter.
+
+## Kapitel
+- Ein Kapitel geht auf, sobald alle Karten des vorigen eingeführt sind. Danach kommen neue Karten aus dem neuen Kapitel, Wiederholungen aus allen Kapiteln laufen weiter.
+- Level werden innerhalb eines Kapitels nacheinander frei. Der Einstiegstest schaltet nur in Kapitel 1 Level frei.
+- Im Lernstand stehen erreichte Level unter `levelsSeen`: Kapitel 1 als `"1"` … `"10"` (wie bisher), weitere Kapitel als `"<id>:<Level>"`, z. B. `"zuhause:3"`. Geöffnete Kapitel unter `chOpen`, gezeigte Rückblicke unter `reviewSeen`.
+- **Rückblick** je Kapitel (Kapitel-Tab): schwerste Wörter (Nochmal über alle Karten eines Worts), nach mindestens 7 Tagen vergessene Karten, Muster in Klartext. Er öffnet sich einmal von selbst, wenn alle Level erreicht sind, und einmal, wenn alle Karten reif sind. „Für Claude exportieren“ teilt eine Textdatei mit allen Karten, Verlauf und einer fertigen Bitte zur Auswertung.
 
 ## Inhalte prüfen
 ```bash
@@ -54,7 +61,7 @@ Jede Grammatikaufgabe trägt dafür ein Feld `m` mit Lemma und Merkmalen, z. B. 
 Jeder Push auf `main` geht automatisch live (GitHub Pages, „Deploy from a branch“, `main` / root).
 
 ## Roadmap
-- Kapitel 2–10 nach dem Muster von Küche füllen
+- Kapitel 3–10 nach dem Muster von Küche füllen
 - Tatoeba-Sätze für Lückenaufgaben importieren
 - Sync zwischen Geräten (z. B. über ein privates GitHub-Gist oder Supabase)
 

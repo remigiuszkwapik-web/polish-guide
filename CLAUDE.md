@@ -8,7 +8,7 @@ Produktkonzept mit Lernlogik, Entscheidungen und Roadmap: https://claude.ai/code
 ## Aufbau
 - `index.html`: ganze App (Oberfläche, FSRS-6, Session-Logik), kein Build, keine Abhängigkeiten
 - `content/grammar.js`: Grammatik-Leiter (10 Stufen), Stufen-Erklärungen, Regeln für „Warum?“, Einstiegstest
-- `content/kueche.js`: Kapitel 1, 10 Level. Neue Kapitel als eigene Datei nach diesem Muster, in `index.html` und `sw.js` eintragen
+- `content/kueche.js`: Kapitel 1, `content/zuhause.js`: Kapitel 2, je 10 Level. Neue Kapitel als eigene Datei nach diesem Muster, in `index.html` und `sw.js` eintragen. Nomen- und Verb-IDs über alle Kapitel eindeutig halten (doppelte IDs werden beim Start verworfen und als Konsolenfehler gemeldet)
 - `sw.js`: Service Worker (Offline)
 - `tools/validate.py`: Prüfskript für alle polnischen Formen. Bericht in `tools/pruefbericht.md`, Ausnahmen mit Begründung in `tools/geprueft.tsv`
 - README.md beschreibt Aufbau, Speicherformat und Prüfung ausführlicher
@@ -23,6 +23,7 @@ Produktkonzept mit Lernlogik, Entscheidungen und Roadmap: https://claude.ai/code
 ## Lernstand: niemals kaputt machen
 - Der Lernstand liegt nur im localStorage des Geräts, nie im Repo. Zwei Einträge: `krok-state-v1` (Karten, Tage, Einstellungen) und `krok-revlog-v1` (vollständiger Antwort-Verlauf, Format in der README).
 - **Karten-IDs nie umbenennen oder neu vergeben.** Lernstand und Verlauf hängen an den IDs (`n:<id>:dp`, `v:<id>:pair`, `d:<id>` …). Inhalte nur ergänzen, korrigieren oder neue IDs anlegen. Neue Aufgaben fortlaufend nummerieren (`d126`, `d127` …).
+- Erreichte Level: Kapitel 1 unter `levelsSeen["L"]`, weitere Kapitel unter `levelsSeen["<id>:L"]`. Den Schlüssel immer über `lkey(ci,L)` bilden.
 - Formatänderungen nur mit Umwandlung beim Start (siehe `initStore`) und so, dass alte Backups weiter einlesbar bleiben. Die Umwandlung mit einem realistischen alten Lernstand testen.
 - Der Verlauf ist die Grundlage für die geplante FSRS-Anpassung an den eigenen Verlauf (ab ca. 1.000 Antworten). Nie kürzen.
 

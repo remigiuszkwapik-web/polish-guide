@@ -116,6 +116,8 @@ p{margin:0}
 .chapters{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .chapters .ch{padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
 .chapters .ch.cur{border-color:var(--cobalt)}
+.chapters button.ch{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;display:block}
+.chapters .ch b{display:block;overflow-wrap:anywhere}
 /* session */
 .sessbar{display:flex;align-items:center;gap:12px}
 .sessbar .bar{flex:1}
@@ -355,23 +357,33 @@ textarea{width:100%;min-height:120px;font-family:var(--font-mono);font-size:12px
 
 <script src="content/grammar.js"></script>
 <script src="content/kueche.js"></script>
+<script src="content/zuhause.js"></script>
 <script>
 "use strict";
 /* ============================================================
    INHALTE: liegen in content/*.js (KROK)
    ============================================================ */
 const STAGES=KROK.stages, STAGE_INFO=KROK.stageInfo, RULES=KROK.rules, TEST=KROK.test, CHAPTERS=KROK.chapterNames;
-const CH=KROK.chapters[0];
-const NOUNS=CH.nouns, VERBS=CH.verbs, DRILLS=CH.drills;
-const LEVELS=Object.keys(CH.levels).map(Number).sort((a,b)=>a-b);
-const LEVEL_NOTE=Object.fromEntries(LEVELS.map(L=>[L,CH.levels[L].note]));
-const LEVEL_STAGE=Object.fromEntries(LEVELS.map(L=>[L,CH.levels[L].stage]));
+/* Mehrere Kapitel: jedes mit eigenen Leveln 1–10. Karten tragen ch (Index des Kapitels) und lvl.
+   Ein Level heißt im Code {ci,L}. Im Lernstand (S.levelsSeen) heißt Kapitel 1 weiter nur "L" (alte Lernstände bleiben gültig),
+   alle weiteren Kapitel "<id>:L". */
+const CHS=KROK.chapters;
+CHS.forEach((ch,ci)=>{ch.ci=ci;ch.LEVELS=Object.keys(ch.levels).map(Number).sort((a,b)=>a-b);});
+const NOUNS=CHS.flatMap(ch=>ch.nouns.map(n=>Object.assign(n,{ch:ch.ci})));
+const VERBS=CHS.flatMap(ch=>ch.verbs.map(v=>Object.assign(v,{ch:ch.ci})));
+const DRILLS=CHS.flatMap(ch=>ch.drills.map(d=>Object.assign(d,{ch:ch.ci})));
+const lkey=(ci,L)=>ci===0?String(L):CHS[ci].id+":"+L;
+const levelNote=(ci,L)=>CHS[ci].levels[L].note;
+const levelStage=(ci,L)=>CHS[ci].levels[L].stage;
+/** Alle Level aller Kapitel in Lernreihenfolge */
+const ALL_LEVELS=CHS.flatMap(ch=>ch.LEVELS.map(L=>({ci:ch.ci,L})));
 
 /* ---------- Karten aus den Inhalten erzeugen ---------- */
 const CARDS = []; const CARD = {};
-function addCard(c){CARDS.push(c);CARD[c.id]=c;}
+function addCard(c){if(CARD[c.id]){console.error("Doppelte Karten-ID",c.id);return;}CARDS.push(c);CARD[c.id]=c;}
 (function build(){
-  for(const L of LEVELS){
+  for(const ch of CHS)for(const L of ch.LEVELS){
+    const NOUNS=ch.nouns, VERBS=ch.verbs, DRILLS=ch.drills;
     const vocab=[];
     NOUNS.filter(n=>n.lvl===L).forEach(n=>{
       vocab.push({id:"n:"+n.id+":dp",kind:"noun_dp",lvl:L,sib:"n:"+n.id,ref:n});
@@ -388,8 +400,8 @@ function addCard(c){CARDS.push(c);CARD[c.id]=c;}
     const drills=DRILLS.filter(d=>d.lvl===L).map(d=>({id:"d:"+d.id,kind:d.mc?"drill_mc":"drill",lvl:L,sib:"d:"+d.id,ref:d,rule:d.rule}));
     let i=0,j=0;
     while(i<v2.length||j<drills.length){
-      for(let k=0;k<3&&i<v2.length;k++) addCard({...v2[i++],ord:CARDS.length});
-      if(j<drills.length) addCard({...drills[j++],ord:CARDS.length});
+      for(let k=0;k<3&&i<v2.length;k++) addCard({...v2[i++],ch:ch.ci,ord:CARDS.length});
+      if(j<drills.length) addCard({...drills[j++],ch:ch.ci,ord:CARDS.length});
     }
   }
 })();
@@ -499,6 +511,8 @@ async function initStore(){
   // Einmalig: geplante Wiederholungen auf den Tagesbeginn ihres Fälligkeitstags vorziehen (nur der Termin ändert sich)
   if(snapDues())lsSet();
   render();
+  // Meilensteine nachholen (z. B. Kapitel schon vor diesem Update abgeschlossen), aber nicht vor dem Onboarding
+  if(S.onboarded){syncReached();milestones();}
   // Browser bitten, den Lernstand nicht automatisch zu löschen
   try{if(navigator.storage&&navigator.storage.persist){persisted=await navigator.storage.persisted()||await navigator.storage.persist();render();}}catch(e){}
 }
@@ -532,38 +546,63 @@ function streak(){
 
 /* ---------- Karten-Status ---------- */
 const st=id=>S.cards[id];
-/** Level frei: erstes Level, oder Vorgänger erreicht, oder Einstiegstest deckt die Voraussetzungen ab */
-function levelUnlocked(L){const i=LEVELS.indexOf(L);if(i<=0)return true;if(S.passed>=LEVEL_STAGE[L]-1)return true;return levelDone(LEVELS[i-1]);}
-/** „Erreicht“ bleibt dauerhaft: einmal geschafft, immer geschafft. Wie fest die Karten gerade sitzen, zeigt nur der Balken. */
-function levelDone(L){return !!S.levelsSeen[L]||levelState(L).reached;}
-/** Erreichte Level merken. Hat ein späteres Level schon eingeführte Karten, war das frühere auch einmal erreicht (oder per Einstiegstest frei). */
-function syncReached(){
-  let ch=false;
-  LEVELS.forEach((L,i)=>{if(S.levelsSeen[L])return;
-    const M=LEVELS[i+1],viaTest=M&&S.passed>=LEVEL_STAGE[M]-1;
-    const later=M&&!viaTest&&CARDS.some(c=>c.lvl===M&&st(c.id)&&st(c.id).state);
-    if(levelState(L).reached||later){S.levelsSeen[L]=true;ch=true;}});
-  if(ch)save();
+const cardsOf=(ci,L)=>CARDS.filter(c=>c.ch===ci&&(L==null||c.lvl===L));
+const introduced=c=>{const x=st(c.id);return !!(x&&x.state);};
+/** Kapitel frei: das erste immer. Ein weiteres, sobald jede Karte des vorigen Kapitels eingeführt ist
+ *  (dann kommen von dort keine neuen Karten mehr) oder sobald es selbst schon gelernte Karten hat. */
+function chapterUnlocked(ci){
+  if(ci<=0)return true;
+  if(S.chOpen&&S.chOpen[CHS[ci].id])return true;
+  return cardsOf(ci-1).every(introduced)||cardsOf(ci).some(introduced);
 }
-/** Das Level, aus dem gerade neue Karten kommen */
-function currentLevel(){return LEVELS.filter(levelUnlocked).find(L=>!levelDone(L))||LEVELS[LEVELS.length-1];}
-function levelState(L){
-  const cs=CARDS.filter(c=>c.lvl===L);
+/** Level frei: Kapitel frei und erstes Level, oder Vorgänger erreicht. Der Einstiegstest schaltet nur in Kapitel 1 Level frei. */
+function levelUnlocked(ci,L){
+  if(!chapterUnlocked(ci))return false;
+  const LV=CHS[ci].LEVELS,i=LV.indexOf(L);if(i<=0)return true;
+  if(ci===0&&S.passed>=levelStage(ci,L)-1)return true;
+  return levelDone(ci,LV[i-1]);
+}
+/** „Erreicht“ bleibt dauerhaft: einmal geschafft, immer geschafft. Wie fest die Karten gerade sitzen, zeigt nur der Balken. */
+function levelDone(ci,L){return !!S.levelsSeen[lkey(ci,L)]||levelState(ci,L).reached;}
+const chapterDone=ci=>CHS[ci].LEVELS.every(L=>levelDone(ci,L));
+/** Erreichte Level und freie Kapitel merken. Hat ein späteres Level schon eingeführte Karten, war das frühere auch einmal erreicht (oder per Einstiegstest frei). */
+function syncReached(){
+  let chg=false;
+  for(const ch of CHS){const ci=ch.ci,LV=ch.LEVELS;
+    LV.forEach((L,i)=>{const k=lkey(ci,L);if(S.levelsSeen[k])return;
+      const M=LV[i+1],viaTest=M&&ci===0&&S.passed>=levelStage(ci,M)-1;
+      const later=M&&!viaTest&&cardsOf(ci,M).some(introduced);
+      if(levelState(ci,L).reached||later){S.levelsSeen[k]=true;chg=true;}});
+    if(ci>0&&!(S.chOpen&&S.chOpen[ch.id])&&chapterUnlocked(ci)){S.chOpen=S.chOpen||{};S.chOpen[ch.id]=dayKey();chg=true;}
+  }
+  if(chg)save();
+}
+/** Das Level, aus dem gerade neue Karten kommen: das erste freie Level mit noch nicht eingeführten Karten.
+ *  Gibt es keins, das erste freie, noch nicht erreichte Level, sonst das letzte freie. */
+function currentLevel(){
+  const free=ALL_LEVELS.filter(({ci,L})=>levelUnlocked(ci,L));
+  return free.find(({ci,L})=>cardsOf(ci,L).some(c=>!introduced(c)))||free.find(({ci,L})=>!levelDone(ci,L))||free[free.length-1];
+}
+/** Kapitel, in dem gerade gelernt wird */
+const currentChapter=()=>currentLevel().ci;
+function levelState(ci,L){
+  return stateOf(cardsOf(ci,L));
+}
+function stateOf(cs){
   let seen=0,grad=0,mature=0;const b={nw:0,learn:0,young:0,mature:0};
   cs.forEach(c=>{const x=st(c.id);const m=matOf(x);b[m]++;if(x&&x.reps)seen++;if(x&&x.state===2)grad++;if(x&&x.s>=21)mature++;});
   return {total:cs.length,seen,grad,mature,b,reached:grad===cs.length,mastered:mature===cs.length};
 }
 function matOf(x){if(!x||!x.state)return "nw";if(x.state===1||x.s<7)return "learn";if(x.s<21)return "young";return "mature";}
 const MAT_LABEL={nw:"neu",learn:"lernend",young:"jung",mature:"reif"};
-function wordsReached(){ // Level "erreicht" = Ganzzahl der erreichten Level im Kapitel
-  return LEVELS.filter(levelDone).length;
-}
+/** Anzahl erreichter Level im Kapitel */
+function wordsReached(ci){return CHS[ci].LEVELS.filter(L=>levelDone(ci,L)).length;}
 
 /* ---------- Session-Warteschlange ---------- */
 let SESS=null;
 function buildQueue(){
   const now=Date.now(), day=today();
-  const unlocked=LEVELS.filter(levelUnlocked);
+  const unlocked=new Set(ALL_LEVELS.filter(({ci,L})=>levelUnlocked(ci,L)).map(({ci,L})=>lkey(ci,L)));
   const due=CARDS.filter(c=>{const x=st(c.id);return x&&x.state&&x.due<=(x.state===2?now:now+60*MIN);})
     .sort((a,b)=>st(a.id).due-st(b.id).due);
   const nb=brakeInfo();
@@ -572,7 +611,7 @@ function buildQueue(){
   const fresh=[];
   for(const c of CARDS){
     if(fresh.length>=left)break;
-    if(!unlocked.includes(c.lvl))continue;
+    if(!unlocked.has(lkey(c.ch,c.lvl)))continue;
     if(st(c.id)&&st(c.id).state)continue;
     if(introducedToday.has(c.sib)&&c.kind!=="verb_conj")continue; // Geschwister begraben
     if(fresh.some(f=>f.sib===c.sib&&c.kind!=="verb_conj"))continue;
@@ -660,7 +699,7 @@ const ICONS={
 /* ============================================================
    RENDER
    ============================================================ */
-let VIEW="today", OVERLAY=null, ONB=null, LVLDETAIL=null;
+let VIEW="today", OVERLAY=null, ONB=null, LVLDETAIL=null, CHVIEW=null, REVIEW=null;
 const $app=document.getElementById("app"), $layer=document.getElementById("layer");
 
 /** Aussehen setzen: data-skin auf <html>, Statusleisten-Farbe passend */
@@ -709,8 +748,8 @@ function renderToday(){
   const stepN=q.filter(id=>st(id)&&st(id).state&&!isReview(st(id))).length;
   const bk=brakeInfo();
   const newN=q.length-dueN-stepN;
-  const active=currentLevel();
-  const ls=levelState(active);
+  const cur=currentLevel(),active=cur.L,CH=CHS[cur.ci];
+  const ls=levelState(cur.ci,active);
   const mature=Object.values(S.cards).filter(x=>x.s>=21&&x.state===2).length;
   const wk=logStats(Date.now()-7*864e5);
   return `
@@ -736,7 +775,7 @@ function renderToday(){
   <section class="panel stack">
     <div class="spread"><div><div class="label">Aktives Kapitel</div><h3>${esc(CH.name)} · Level ${active}</h3></div><span class="chip">${ls.grad}/${ls.total}</span></div>
     ${matBar(ls.b,ls.total)}
-    <p class="small muted">${LEVEL_NOTE[active]}. Ein Level ist erreicht, wenn jede Karte einmal sitzt. Reif wird sie ab 21 Tagen Intervall.</p>
+    <p class="small muted">${levelNote(cur.ci,active)}. Ein Level ist erreicht, wenn jede Karte einmal sitzt. Reif wird sie ab 21 Tagen Intervall.</p>
   </section>
   <p class="syncnote">${esc(storageNote())}</p>`;
 }
@@ -748,38 +787,170 @@ function matBar(b,total){
 
 /* ---------- Kapitel ---------- */
 function renderChap(){
-  if(LVLDETAIL)return renderLevelDetail(LVLDETAIL);
+  if(REVIEW!=null)return renderReview(REVIEW);
+  if(LVLDETAIL)return renderLevelDetail(LVLDETAIL.ci,LVLDETAIL.L);
   const cur=currentLevel();
-  const lv=LEVELS.map(L=>{
-    const s=levelState(L),un=levelUnlocked(L),done=levelDone(L);
+  const ci=CHVIEW!=null&&chapterUnlocked(CHVIEW)?CHVIEW:cur.ci, CH=CHS[ci];
+  const lv=CH.LEVELS.map(L=>{
+    const s=levelState(ci,L),un=levelUnlocked(ci,L),done=levelDone(ci,L);
     const cls=s.mastered?"mastered":done?"reached":un?"active":"";
-    const status=s.mastered?"gemeistert":done?"erreicht":L===cur?"aktuell":un?"frei":"gesperrt";
+    const status=s.mastered?"gemeistert":done?"erreicht":cur.ci===ci&&L===cur.L?"aktuell":un?"frei":"gesperrt";
     return `<div class="lvl"><div class="node ${cls}">${L}</div>
-      <button class="lvlbtn" data-act="lvl" data-l="${L}" aria-label="Level ${L} öffnen"><div class="panel stack" style="gap:8px">
+      <button class="lvlbtn" data-act="lvl" data-c="${ci}" data-l="${L}" aria-label="Level ${L} öffnen"><div class="panel stack" style="gap:8px">
         <div class="spread"><b>Level ${L}</b><span class="chip ${done?"on":""}">${status}</span></div>
-        <p class="small muted">${LEVEL_NOTE[L]}</p>
+        <p class="small muted">${esc(levelNote(ci,L))}</p>
         ${matBar(s.b,s.total)}
       </div></button></div>`;}).join("");
-  const later=[1,2,3,4,5,6,7,8,9,10].filter(L=>!LEVELS.includes(L)).map(L=>`<div class="lvl lockcard"><div class="node">${L}</div><div class="panel"><b>Level ${L}</b><p class="small muted">Inhalte folgen</p></div></div>`).join("");
-  return `<div><div class="label">Kapitel 1 von 10</div><h1>${esc(CH.name)}</h1></div>
-  <p class="muted">${wordsReached()} von 10 Leveln erreicht. Die Farbe zeigt, wie fest die Karten sitzen.</p>
+  const later=[1,2,3,4,5,6,7,8,9,10].filter(L=>!CH.LEVELS.includes(L)).map(L=>`<div class="lvl lockcard"><div class="node">${L}</div><div class="panel"><b>Level ${L}</b><p class="small muted">Inhalte folgen</p></div></div>`).join("");
+  const all=stateOf(cardsOf(ci)), started=cardsOf(ci).some(introduced), done=chapterDone(ci);
+  const rv=started?`<section class="panel stack">
+    <div class="spread"><h3>${all.mastered?"Kapitel gemeistert":done?"Kapitel-Rückblick":"Zwischenstand"}</h3>${all.mastered?'<span class="chip on">gemeistert</span>':done?'<span class="chip on">abgeschlossen</span>':""}</div>
+    <p class="small muted">Schwerste Wörter, Wörter, die du nach langer Pause vergessen hast, und deine Muster. Mit Export für eine Auswertung mit Claude.</p>
+    <button class="btn secondary" data-act="review" data-c="${ci}">Rückblick ansehen</button></section>`:"";
+  const tiles=CHAPTERS.map((name,i)=>{
+    const has=i<CHS.length, un=has&&chapterUnlocked(i);
+    if(un)return `<button class="ch ${i===ci?"cur":""}" data-act="chsel" data-c="${i}" ${i===ci?'aria-current="true"':""}><div class="label">Kapitel ${i+1}</div><b>${esc(name)}</b><p class="small muted">${wordsReached(i)} / 10 Level</p></button>`;
+    const left=has?cardsOf(i-1).filter(c=>!introduced(c)).length:0;
+    const why=has&&chapterUnlocked(i-1)?`frei in ${left} neuen Karten`:has?"gesperrt":"folgt";
+    return `<div class="ch lockcard"><div class="label">Kapitel ${i+1}</div><b>${esc(name)}</b><p class="small muted">${why}</p></div>`;}).join("");
+  return `<div><div class="label">Kapitel ${ci+1} von 10</div><h1>${esc(CH.name)}</h1></div>
+  <p class="muted">${wordsReached(ci)} von 10 Leveln erreicht. Die Farbe zeigt, wie fest die Karten sitzen.</p>
+  ${done?rv:""}
   <div class="path">${lv}${later}</div>
-  <section class="stack"><h2>Alle Kapitel</h2><div class="chapters">${CHAPTERS.map((c,i)=>`<div class="ch ${i===0?"cur":"lockcard"}"><div class="label">Kapitel ${i+1}</div><b>${esc(c)}</b><p class="small muted">${i===0?wordsReached()+" / 10":"folgt"}</p></div>`).join("")}</div></section>`;
+  ${done?"":rv}
+  <section class="stack"><h2>Alle Kapitel</h2><div class="chapters">${tiles}</div>
+  <p class="small muted">Ein neues Kapitel geht auf, sobald alle Karten des vorigen eingeführt sind. Wiederholungen aus früheren Kapiteln laufen weiter.</p></section>`;
 }
-function renderLevelDetail(L){
-  const cs=CARDS.filter(c=>c.lvl===L);
+function renderLevelDetail(ci,L){
+  const CH=CHS[ci], cs=cardsOf(ci,L);
   // Jedes Wort hat zwei Karten. Der Balken in der Übersicht zählt Karten, deshalb zeigen wir hier beide.
-  const words=[...NOUNS.filter(n=>n.lvl===L).map(n=>({pl:n.pl,de:n.de,g:n.g,cards:[["DE→PL","n:"+n.id+":dp"],["PL→DE","n:"+n.id+":pd"]]})),
-    ...VERBS.filter(v=>v.lvl===L).map(v=>({pl:v.impf+" / "+v.pf,de:v.de,cards:[["Aspekt","v:"+v.id+":pair"],["Konj.","v:"+v.id+":conj"]]}))];
+  const words=[...CH.nouns.filter(n=>n.lvl===L).map(n=>({pl:n.pl,de:n.de,g:n.g,cards:[["DE→PL","n:"+n.id+":dp"],["PL→DE","n:"+n.id+":pd"]]})),
+    ...CH.verbs.filter(v=>v.lvl===L).map(v=>({pl:v.impf+" / "+v.pf,de:v.de,cards:[["Aspekt","v:"+v.id+":pair"],["Konj.","v:"+v.id+":conj"]]}))];
   const chip=(m,lab)=>`<span class="chip" style="white-space:nowrap">${lab?`<span class="muted" style="font-size:11px">${lab}</span>`:""}<i class="dot mat-${m==="nw"?"new":m}" style="border:1px solid var(--line)"></i>${MAT_LABEL[m]}</span>`;
   const drills=cs.filter(c=>c.kind.startsWith("drill"));
-  const s=levelState(L);
-  const lock=levelDone(L)||levelUnlocked(L)?"":" · noch gesperrt";
-  return `<button class="btn ghost" data-act="lvlback" style="padding-left:0">← Kapitel</button>
-  <div><div class="label">${esc(CH.name)}</div><h1>Level ${L}</h1><p class="muted">${LEVEL_NOTE[L]}${lock}</p></div>
+  const s=levelState(ci,L);
+  const lock=levelDone(ci,L)||levelUnlocked(ci,L)?"":" · noch gesperrt";
+  return `<button class="btn ghost" data-act="lvlback" style="padding-left:0">← ${esc(CH.name)}</button>
+  <div><div class="label">${esc(CH.name)}</div><h1>Level ${L}</h1><p class="muted">${esc(levelNote(ci,L))}${lock}</p></div>
   <section class="panel stack" style="gap:8px">${matBar(s.b,s.total)}<p class="small muted">${s.total} Karten: jedes Wort hat zwei, dazu die Grammatikaufgaben.</p></section>
   <section class="panel"><h3>Wörter</h3><div class="list">${words.map(w=>`<div class="it" style="align-items:flex-start;gap:10px"><div style="min-width:0"><div class="wpl">${esc(w.pl)}</div><div class="small muted">${esc(w.de)} ${w.g?"· "+gtag(w.g):""}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${w.cards.map(([lab,id])=>chip(matOf(st(id)),lab)).join("")}</div></div>`).join("")}</div></section>
   <section class="panel"><h3>Grammatikaufgaben</h3><div class="list">${drills.map(c=>`<div class="it"><div class="small" style="font-family:var(--font-display);font-size:15px">${esc(c.ref.q.replace("___","…"))}</div>${chip(matOf(st(c.id)))}</div>`).join("")}</div></section>`;
+}
+
+/* ---------- Kapitel-Rückblick ----------
+   Zwei Stufen: wenn alle Level eines Kapitels erreicht sind (jede Karte saß einmal) und wenn alle Karten reif sind (Intervall ab 21 Tagen).
+   Vorher als Zwischenstand jederzeit aufrufbar. Alles wird aus dem Verlauf (LOG) berechnet. */
+const KIND_LABEL={noun_dp:"Deutsch → Polnisch",noun_pd:"Polnisch → Deutsch",verb_pair:"Aspektpaar",verb_conj:"Konjugation",drill:"Grammatik (tippen)",drill_mc:"Aspekt wählen"};
+const RATE_LABEL={0:"bekannt",1:"Nochmal",2:"Schwer",3:"Gut",4:"Einfach"};
+/** Lesbarer Name einer Karte bzw. ihres Worts */
+function cardLabel(c){
+  const r=c.ref;
+  if(c.kind.startsWith("noun"))return {pl:r.pl,de:r.de};
+  if(c.kind.startsWith("verb"))return {pl:r.impf+" / "+r.pf,de:r.de};
+  return {pl:r.q.replace("___",r.a),de:r.de};
+}
+const pct=(a,n)=>n?Math.round(a/n*100):0;
+function reviewData(ci){
+  const cs=cardsOf(ci);
+  const words={}, kinds={}, rules={}, gend={m:[0,0],f:[0,0],n:[0,0]}, lapses=[];
+  let answers=0, again=0;
+  const add=(o,k,bad)=>{const v=o[k]=o[k]||[0,0];v[0]++;if(bad)v[1]++;};
+  for(const c of cs){
+    const w=words[c.sib]=words[c.sib]||{c,n:0,again:0,cards:[]};w.cards.push(c);
+    let prev=null;
+    for(const x of logEntries(c.id)){
+      if(x.g>0){
+        const bad=x.g===1;answers++;if(bad)again++;
+        w.n++;if(bad)w.again++;
+        add(kinds,c.kind,bad);
+        if(c.kind.startsWith("drill"))add(rules,c.rule,bad);
+        if(c.kind.startsWith("noun")&&gend[c.ref.g]){gend[c.ref.g][0]++;if(bad)gend[c.ref.g][1]++;}
+        // Nach einer Pause von mindestens 7 Tagen vergessen (vorher gewusst oder als bekannt eingestuft)
+        if(bad&&prev&&prev.g!==1){const gap=Math.round((x.t-prev.t)/DAY);if(gap>=7)lapses.push({c,gap,t:x.t});}
+      }
+      prev=x;
+    }
+  }
+  const hard=Object.values(words).filter(w=>w.again>0).sort((a,b)=>b.again-a.again||b.again/b.n-a.again/a.n).slice(0,6);
+  const seen=new Set(), long=lapses.sort((a,b)=>b.gap-a.gap).filter(l=>!seen.has(l.c.id)&&seen.add(l.c.id)).slice(0,6);
+  // Muster in Klartext. Nur aussagen, was die Zahlen hergeben (Mindestmengen), sonst lieber schweigen.
+  const ins=[];
+  const rate=k=>kinds[k]?kinds[k][1]/kinds[k][0]:0, cnt=k=>kinds[k]?kinds[k][0]:0;
+  if(cnt("noun_dp")>=20&&cnt("noun_pd")>=20){
+    const a=rate("noun_dp"),b=rate("noun_pd");
+    if(Math.abs(a-b)>=.06)ins.push(a>b?`Selbst auf Polnisch schreiben fällt dir schwerer als Erkennen: ${Math.round(a*100)} % Nochmal bei Deutsch → Polnisch, ${Math.round(b*100)} % bei Polnisch → Deutsch. Das ist normal, aktives Erinnern ist die schwerere Richtung.`:`Erkennen fällt dir schwerer als selbst schreiben: ${Math.round(b*100)} % Nochmal bei Polnisch → Deutsch, ${Math.round(a*100)} % bei Deutsch → Polnisch. Schau beim Lesen genauer auf die Endungen.`);
+  }
+  if(cnt("verb_pair")>=15&&cnt("verb_conj")>=15){
+    const a=rate("verb_pair"),b=rate("verb_conj");
+    if(Math.abs(a-b)>=.06)ins.push(a>b?`Die Aspektpaare haken mehr als die Konjugation (${Math.round(a*100)} % zu ${Math.round(b*100)} % Nochmal). Die perfektive Form ist das Schwierige, nicht die Endung.`:`Die Konjugation hakt mehr als die Aspektpaare (${Math.round(b*100)} % zu ${Math.round(a*100)} % Nochmal). Schau dir bei Fehlern mit „Warum?“ die Regel an.`);
+  }
+  const rl=Object.entries(rules).filter(([,v])=>v[0]>=6).map(([k,v])=>({k,n:v[0],r:v[1]/v[0]})).sort((a,b)=>b.r-a.r);
+  if(rl.length&&rl[0].r>=.15)ins.push({rule:rl[0].k,text:`Am häufigsten hakt es bei <b>${esc(RULES[rl[0].k].name)}</b>: ${Math.round(rl[0].r*100)} % Nochmal in ${rl[0].n} Antworten.`});
+  if(rl.length>1&&rl.at(-1).r<=.08)ins.push({rule:rl.at(-1).k,text:`Sicher sitzt <b>${esc(RULES[rl.at(-1).k].name)}</b>: nur ${Math.round(rl.at(-1).r*100)} % Nochmal.`});
+  const gs=Object.entries(gend).filter(([,v])=>v[0]>=20).map(([g,v])=>({g,r:v[1]/v[0]})).sort((a,b)=>b.r-a.r);
+  const GN={m:"Maskuline",f:"Feminine",n:"Neutrale"};
+  if(gs.length>1&&gs[0].r-gs.at(-1).r>=.06)ins.push(`${GN[gs[0].g]} Wörter vergisst du am häufigsten (${Math.round(gs[0].r*100)} % Nochmal), ${GN[gs.at(-1).g].toLowerCase()} am seltensten (${Math.round(gs.at(-1).r*100)} %).`);
+  if(long.length)ins.push(`${lapses.length}-mal hast du ein Wort nach mindestens einer Woche Pause vergessen. Das gehört dazu: FSRS plant diese Karten danach enger ein.`);
+  const all=stateOf(cs);
+  return {cs,answers,again,hard,long,ins,all,stage:all.mastered?2:chapterDone(ci)?1:0};
+}
+function renderReview(ci){
+  const CH=CHS[ci], R=reviewData(ci), a=R.all;
+  const title=["Zwischenstand","Kapitel abgeschlossen","Kapitel gemeistert"][R.stage];
+  const lead=[`Noch nicht alle Level erreicht. So steht es bisher in ${esc(CH.name)}.`,
+    `Alle 10 Level erreicht: Jede Karte saß mindestens einmal. Gemeistert ist das Kapitel, wenn alle ${a.total} Karten reif sind (${a.mature} sind es schon).`,
+    `Alle ${a.total} Karten sind reif, ihr nächstes Intervall liegt bei mindestens 21 Tagen.`][R.stage];
+  const row=(c,right)=>{const l=cardLabel(c);return `<div class="it" style="align-items:flex-start;gap:10px"><div style="min-width:0"><div class="wpl">${esc(l.pl)}</div><div class="small muted">${esc(l.de)}</div></div>${right}</div>`;};
+  return `<button class="btn ghost" data-act="reviewback" style="padding-left:0">← ${esc(CH.name)}</button>
+  <div><div class="label">Kapitel ${ci+1} · ${esc(CH.name)}</div><h1>${title}</h1><p class="muted">${lead}</p></div>
+  <div class="stats3">
+    <div class="stat"><b class="mono">${R.answers}</b><span class="small muted">Antworten</span></div>
+    <div class="stat"><b class="mono">${R.answers?pct(R.answers-R.again,R.answers)+" %":"–"}</b><span class="small muted">gewusst</span></div>
+    <div class="stat"><b class="mono">${a.mature}/${a.total}</b><span class="small muted">reif</span></div>
+  </div>
+  <section class="panel stack">${matBar(a.b,a.total)}</section>
+  <section class="panel"><h3>Schwerste Wörter</h3>${R.hard.length?`<div class="list">${R.hard.map(w=>row(w.c,`<span class="chip" style="white-space:nowrap">${w.again}× Nochmal</span>`)).join("")}</div><p class="small muted" style="margin-top:8px">Gezählt über alle Karten eines Worts, jede Wiederholung einzeln.</p>`:`<p class="small muted">Noch kein Wort mit „Nochmal“. Stark.</p>`}</section>
+  <section class="panel"><h3>Nach langer Pause vergessen</h3>${R.long.length?`<div class="list">${R.long.map(l=>row(l.c,`<span class="chip" style="white-space:nowrap">nach ${l.gap} T</span>`)).join("")}</div><p class="small muted" style="margin-top:8px">Karten, die du nach mindestens 7 Tagen nicht mehr wusstest.</p>`:`<p class="small muted">Bisher nichts nach einer Woche oder länger vergessen.</p>`}</section>
+  <section class="panel"><h3>Muster</h3>${R.ins.length?`<div class="list">${R.ins.map(i=>typeof i==="string"?`<div class="it"><p class="small">${i}</p></div>`:`<div class="it" style="gap:10px"><p class="small">${i.text}</p><button class="btn ghost" data-act="why" data-rule="${i.rule}" style="padding:0 4px;white-space:nowrap">Regel</button></div>`).join("")}</div>`:`<p class="small muted">Für Muster braucht es mehr Antworten. Schau nach ein paar Wochen wieder rein.</p>`}</section>
+  <section class="panel stack"><h3>Mit Claude auswerten</h3>
+    <p class="small muted">Exportiert alle Wörter mit Übersetzung und deinem kompletten Verlauf in diesem Kapitel als Textdatei, mit einer fertigen Bitte an Claude. Teile die Datei in einen Chat und schick sie ab.</p>
+    <button class="btn secondary" data-act="revexport" data-c="${ci}">Für Claude exportieren</button></section>`;
+}
+/** Textdatei für die Auswertung mit Claude: Bitte, Zusammenfassung, alle Karten mit Verlauf */
+function reviewText(ci){
+  const CH=CHS[ci], R=reviewData(ci), now=Date.now();
+  const d=t=>dayKey(t);
+  const lines=[`# Krok · Kapitel ${ci+1}: ${CH.name} · Lernverlauf`,`Exportiert am ${d(now)}. Stand: ${["Zwischenstand","alle Level erreicht","gemeistert"][R.stage]}.`,"",
+    "## Bitte an Claude",
+    "Ich lerne Polnisch (Muttersprache Deutsch) mit meiner eigenen App Krok. Sie plant Wiederholungen mit FSRS wie Anki. Unten stehen alle Karten dieses Kapitels mit meinem vollständigen Antwortverlauf. Bitte werte das für mich aus:",
+    "1. Welche Wörter und Regeln fallen mir am schwersten, und woran liegt das vermutlich (Laute, Endungen, Verwechslung mit ähnlichen Wörtern)?",
+    "2. Welche Muster siehst du in meinen Fehlern, auch zwischen den Kartentypen?",
+    "3. Gib mir für die fünf schwierigsten Wörter je eine kurze Eselsbrücke.",
+    "4. Was sollte ich im nächsten Kapitel anders machen?",
+    "Antworte auf Deutsch, kurz und konkret.","",
+    "## Zusammenfassung",
+    `- Karten: ${R.all.total}, davon reif: ${R.all.mature}, eingeführt: ${R.cs.filter(introduced).length}`,
+    `- Antworten: ${R.answers}, davon Nochmal: ${R.again} (${pct(R.again,R.answers)} %)`,
+    ...R.hard.map(w=>`- schwer: ${cardLabel(w.c).pl} (${cardLabel(w.c).de}): ${w.again}× Nochmal in ${w.n} Antworten`),
+    ...R.long.map(l=>`- nach ${l.gap} Tagen vergessen: ${cardLabel(l.c).pl} (${cardLabel(l.c).de}), ${KIND_LABEL[l.c.kind]}`),
+    ...R.ins.map(i=>"- Muster: "+(typeof i==="string"?i:i.text.replace(/<[^>]+>/g,""))),"",
+    "## Karten",
+    "Je Karte: Polnisch | Deutsch | Genus | Kartentyp | Level | Antworten | Nochmal | aktuelles Intervall | Verlauf (Datum Bewertung).",
+    "Bewertungen: Nochmal = nicht gewusst, Schwer, Gut, Einfach; bekannt = im Einstiegstest als bekannt markiert.",""];
+  for(const c of R.cs){
+    const l=cardLabel(c), x=st(c.id), e=logEntries(c.id), n=e.filter(z=>z.g>0).length, ag=e.filter(z=>z.g===1).length;
+    const iv=x&&x.state===2?Math.max(1,Math.round(x.s))+" T":x&&x.state?"lernt":"neu";
+    lines.push(`- ${l.pl} | ${l.de} | ${c.ref.g||"–"} | ${KIND_LABEL[c.kind]}${c.rule?" ("+RULES[c.rule].name+")":""} | L${c.lvl} | ${n} | ${ag} | ${iv} | ${e.map(z=>d(z.t)+" "+RATE_LABEL[z.g]).join(", ")||"–"}`);
+  }
+  return lines.join("\n");
+}
+async function exportReview(ci){
+  const fn=`krok-${CHS[ci].id}-verlauf-${dayKey()}.txt`;
+  const file=new File([reviewText(ci)],fn,{type:"text/plain"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Krok-Verlauf für Claude"});return;}}
+  catch(e){if(e&&e.name==="AbortError")return;}
+  const url=URL.createObjectURL(file);const a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);toast("Datei gespeichert");
 }
 
 /* ---------- Grammatik ---------- */
@@ -1033,7 +1204,7 @@ function submitTyped(val,val2){
 function ruleStat(rule,ok){const v=S.ruleStats[rule]||[0,0];v[1]++;if(ok)v[0]++;S.ruleStats[rule]=v;if(!ok&&SESS)SESS.ruleErr[rule]=(SESS.ruleErr[rule]||0)+1;}
 function rate(g){
   const c=curCard(),now=Date.now();
-  const before=LEVELS.map(L=>levelState(L).reached);
+  const before=ALL_LEVELS.map(({ci,L})=>levelState(ci,L).reached), chBefore=CHS.map((_,i)=>chapterUnlocked(i));
   const prev=st(c.id);
   const wasNew=!prev||!prev.state;
   const p=fsrsPreview(prev,now)[g];
@@ -1050,16 +1221,19 @@ function rate(g){
   SESS.phase="ask";SESS.input="";SESS.input2="";SESS.typedHtml="";SESS.verdict=null;SESS.suggest=0;SESS.picked=null;
   if(!SESS.queue.length){day.done=true;}
   save();
-  const after=LEVELS.map(L=>levelState(L).reached);
-  const L=LEVELS.find((L,i)=>!before[i]&&after[i]&&!S.levelsSeen[L]);
-  if(L){S.levelsSeen[L]=true;save();showLevelUp(L);}
+  const after=ALL_LEVELS.map(({ci,L})=>levelState(ci,L).reached);
+  const up=ALL_LEVELS.find(({ci,L},i)=>!before[i]&&after[i]&&!S.levelsSeen[lkey(ci,L)]);
+  if(up){S.levelsSeen[lkey(up.ci,up.L)]=true;save();showLevelUp(up.ci,up.L);}
+  const opened=CHS.findIndex((_,i)=>!chBefore[i]&&chapterUnlocked(i));
+  if(opened>0)showChapterOpen(opened);
+  milestones();
   render();
 }
 function renderSummary(){
   const ok=SESS.results.ok.length,bad=SESS.results.bad.length;
   const errs=Object.entries(SESS.ruleErr).sort((a,b)=>b[1]-a[1]);
-  const active=currentLevel();
-  const ls=levelState(active);
+  const cur=currentLevel(),active=cur.L,CH=CHS[cur.ci];
+  const ls=levelState(cur.ci,active);
   const sk=streak();
   return `<main>
   ${isBoles()?`<section class="platecard wobble">${band(false,true)}<div class="pbody stack" style="align-items:center;text-align:center;gap:6px"><div class="label">Session beendet</div><h1 style="font-size:38px">Gotowe!</h1><p class="muted">Gut gemacht. ${sk.n} ${sk.n===1?"Tag":"Tage"} in Folge.</p></div>${band(true,false)}</section>`
@@ -1070,11 +1244,37 @@ function renderSummary(){
   <button class="btn" data-act="endsess">Fertig</button>
   </main>${renderSheet()}`;
 }
-function showLevelUp(L){
-  const words=[...NOUNS.filter(n=>n.lvl===L).map(n=>n.pl),...VERBS.filter(v=>v.lvl===L).map(v=>v.impf)];
+function toTop(){window.scrollTo(0,0);}
+function showChapterOpen(ci){
+  const CH=CHS[ci];
+  $layer.innerHTML=`<div class="levelup" role="dialog" aria-modal="true" aria-labelledby="coT"><div class="inner">
+    <div class="badge">${ci+1}</div><div class="label">Neues Kapitel</div><h1 id="coT">${esc(CH.name)} ist frei</h1>
+    <p class="muted">Alle Karten aus ${esc(CHS[ci-1].name)} sind eingeführt. Ab der nächsten Session kommen die neuen Karten aus ${esc(CH.name)}. Die Wiederholungen aus ${esc(CHS[ci-1].name)} laufen weiter.</p>
+    <div class="words">${CH.nouns.filter(n=>n.lvl===1).map(n=>`<span class="chip">${esc(n.pl)}</span>`).join("")}</div>
+    <button class="btn" data-act="closelu">Weiter</button></div></div>`;
+}
+/** Rückblick automatisch anbieten: einmal, wenn alle Level eines Kapitels erreicht sind, und einmal, wenn alle Karten reif sind */
+function milestones(){
+  S.reviewSeen=S.reviewSeen||{};
+  for(const ch of CHS){const ci=ch.ci;
+    const stage=stateOf(cardsOf(ci)).mastered?2:chapterDone(ci)?1:0;
+    if(!stage||S.reviewSeen[ch.id+":"+stage])continue;
+    S.reviewSeen[ch.id+":"+stage]=dayKey();if(stage===2)S.reviewSeen[ch.id+":1"]=S.reviewSeen[ch.id+":1"]||dayKey();save();
+    const next=CHS[ci+1];
+    $layer.innerHTML=`<div class="levelup" role="dialog" aria-modal="true" aria-labelledby="msT"><div class="inner">
+      <div class="badge">${stage===2?"★":ci+1}</div><div class="label">Kapitel ${ci+1} · ${esc(ch.name)}</div><h1 id="msT">${stage===2?"Kapitel gemeistert":"Alle Level erreicht"}</h1>
+      <p class="muted">${stage===2?"Jede Karte ist reif: Ihr nächstes Intervall liegt bei mindestens 21 Tagen.":"Jede Karte saß mindestens einmal."+(next?` Neue Karten kommen jetzt aus ${esc(next.name)}.`:"")} Im Rückblick siehst du deine schwersten Wörter und Muster.</p>
+      <button class="btn" data-act="review" data-c="${ci}">Rückblick ansehen</button>
+      <button class="btn ghost" data-act="closelu">Später</button></div></div>`;
+    return;
+  }
+}
+function showLevelUp(ci,L){
+  const CH=CHS[ci];
+  const words=[...CH.nouns.filter(n=>n.lvl===L).map(n=>n.pl),...CH.verbs.filter(v=>v.lvl===L).map(v=>v.impf)];
   $layer.innerHTML=`<div class="levelup" role="dialog" aria-modal="true" aria-labelledby="luT"><div class="inner">
     <div class="badge">${L}</div><div class="label">${esc(CH.name)}</div><h1 id="luT">Level ${L} erreicht</h1>
-    <p class="muted">Jede Karte dieses Levels saß mindestens einmal.${LEVELS.includes(L+1)?" Level "+(L+1)+" ist jetzt frei.":""}</p>
+    <p class="muted">Jede Karte dieses Levels saß mindestens einmal.${CH.LEVELS.includes(L+1)?" Level "+(L+1)+" ist jetzt frei.":""}</p>
     <div class="words">${words.map(w=>`<span class="chip">${esc(w)}</span>`).join("")}</div>
     <button class="btn" data-act="closelu">Weiter</button></div></div>`;
 }
@@ -1135,7 +1335,7 @@ function renderOnb(){
       <p class="muted">${o.known} von ${o.words.length} Wörtern kennst du schon. Sie kommen bald einmal zur Kontrolle, aber nicht als neue Karten.</p>
       <div class="ladder">${STAGES.slice(0,8).map(s=>`<div class="${s.n<start?"done":s.n===start?"start":""}"><span class="n mono">${pad(s.n)}</span>${esc(s.name)}${s.n<start?'<span class="small" style="margin-left:auto">nur Wiederholung</span>':s.n===start?'<span class="small" style="margin-left:auto;color:var(--cobalt)">Startpunkt</span>':""}</div>`).join("")}</div>
       <div class="row"><button class="btn secondary" data-act="adj" data-d="-1" ${o.passed<=0?"disabled":""}>Eine Stufe tiefer</button><button class="btn secondary" data-act="adj" data-d="1" ${o.passed>=7?"disabled":""}>Eine höher</button></div>
-      <p class="small muted">Empfohlen: ${esc(CH.name)}, Level ${LEVELS.filter(L=>o.passed>=LEVEL_STAGE[L]-1).at(-1)||1}.</p>
+      <p class="small muted">Empfohlen: ${esc(CHS[0].name)}, Level ${CHS[0].LEVELS.filter(L=>o.passed>=levelStage(0,L)-1).at(-1)||1}.</p>
       <button class="btn" data-act="onb" data-to="5">Weiter</button></div>`;
   }
   if(o.step===5)return `<div class="onb">
@@ -1159,8 +1359,8 @@ function testNext(){
 function toWords(){
   ONB.step=3;ONB.wi=0;ONB.known=0;ONB.kc=0;ONB.knownIds=[];
   // Wörter aus den Leveln, die das Testergebnis freischaltet; höchstens 40, gleichmäßig verteilt
-  const lv=LEVELS.filter(L=>L===LEVELS[0]||ONB.passed>=LEVEL_STAGE[L]-1);
-  const all=[...NOUNS.filter(n=>lv.includes(n.lvl)).map(n=>({pl:n.pl,de:n.de,g:n.g,ids:["n:"+n.id+":dp","n:"+n.id+":pd"]})),...VERBS.filter(v=>lv.includes(v.lvl)).map(v=>({pl:v.impf,de:v.de,ids:["v:"+v.id+":pair"]}))];
+  const LV=CHS[0].LEVELS, lv=LV.filter(L=>L===LV[0]||ONB.passed>=levelStage(0,L)-1);
+  const all=[...NOUNS.filter(n=>n.ch===0&&lv.includes(n.lvl)).map(n=>({pl:n.pl,de:n.de,g:n.g,ids:["n:"+n.id+":dp","n:"+n.id+":pd"]})),...VERBS.filter(v=>v.ch===0&&lv.includes(v.lvl)).map(v=>({pl:v.impf,de:v.de,ids:["v:"+v.id+":pair"]}))];
   const step=Math.max(1,all.length/40);
   ONB.words=Array.from({length:Math.min(40,all.length)},(_,i)=>all[Math.floor(i*step)]);
 }
@@ -1182,7 +1382,8 @@ function finishOnb(){
   // bekannte Wörter: Startzustand mit längerem Intervall
   ONB.knownIds.forEach((id,i)=>{if(!S.cards[id]||!S.cards[id].state){S.cards[id]={s:8,d:4,last:now,due:dayStart(now,3+(i%6)),reps:1,lapses:0,state:2,intro:dayKey(now),seed:1};logAdd(id,now,0);}});
   // Regeln unter dem Startpunkt: Aufgaben als Wiederholung einplanen
-  CARDS.filter(c=>c.rule&&RULES[c.rule].stage<=S.passed&&c.kind.startsWith("drill")).forEach((c,i)=>{
+  // Nur Kapitel 1: spätere Kapitel sollen nicht schon beim Einstieg Karten haben (das würde sie freischalten)
+  CARDS.filter(c=>c.ch===0&&c.rule&&RULES[c.rule].stage<=S.passed&&c.kind.startsWith("drill")).forEach((c,i)=>{
     if(!S.cards[c.id]||!S.cards[c.id].state){S.cards[c.id]={s:6,d:5,last:now,due:dayStart(now,2+(i%7)),reps:1,lapses:0,state:2,intro:dayKey(now),seed:1};logAdd(c.id,now,0);}
   });
   S.onboarded=true;ONB=null;save();
@@ -1199,7 +1400,7 @@ document.addEventListener("click",e=>{
   const a=el.dataset.act;
   if(a==="closesheet"){if(e.target.closest("[data-stop]")&&!e.target.closest('button[data-act="closesheet"]'))return;OVERLAY=null;render();return;}
   switch(a){
-    case "tab":VIEW=el.dataset.v;LVLDETAIL=null;render();window.scrollTo(0,0);break;
+    case "tab":VIEW=el.dataset.v;LVLDETAIL=null;REVIEW=null;if(VIEW!=="chap")CHVIEW=null;render();toTop();break;
     case "start":startSession();break;
     case "quit":SESS=null;save();render();if(window.krokReload)krokReload();break;
     case "endsess":SESS=null;VIEW="today";render();if(window.krokReload)krokReload();break;
@@ -1209,8 +1410,12 @@ document.addEventListener("click",e=>{
     case "rate":rate(+el.dataset.g);break;
     case "why":OVERLAY={type:"why",rule:el.dataset.rule};if(SESS)render();else{$layer.innerHTML=renderSheet();}break;
     case "stage":OVERLAY={type:"stage",stage:+el.dataset.s};if(SESS)render();else{$layer.innerHTML=renderSheet();}break;
-    case "lvl":LVLDETAIL=+el.dataset.l;render();window.scrollTo(0,0);break;
+    case "lvl":LVLDETAIL={ci:+el.dataset.c,L:+el.dataset.l};render();toTop();break;
     case "lvlback":LVLDETAIL=null;render();break;
+    case "chsel":CHVIEW=+el.dataset.c;LVLDETAIL=null;REVIEW=null;render();toTop();break;
+    case "review":$layer.innerHTML="";VIEW="chap";REVIEW=+el.dataset.c;CHVIEW=REVIEW;LVLDETAIL=null;render();toTop();break;
+    case "reviewback":REVIEW=null;render();toTop();break;
+    case "revexport":exportReview(+el.dataset.c);break;
     case "closelu":$layer.innerHTML="";break;
     case "npd":S.newPerDay=+el.dataset.n;delete today().budget;save();render();break;
     case "blim":S.backlogLimit=+el.dataset.n;delete today().budget;save();render();break;

@@ -6,6 +6,7 @@ const SHELL = [
   "./index.html",
   "./content/grammar.js",
   "./content/kueche.js",
+  "./content/zuhause.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",
