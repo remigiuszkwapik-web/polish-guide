@@ -129,6 +129,7 @@ p{margin:0}
 .gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--ink);text-align:center;color:var(--cobalt)}
 .hint{font-size:14px;color:var(--muted)}
 .base{display:inline-block;background:var(--surface-2);border-radius:8px;padding:2px 8px;font-family:var(--font-display);font-size:17px;color:var(--ink)}
+.ptag{display:inline-block;padding:0 7px;margin:0 1px;border-radius:6px;border:1.5px solid var(--cobalt);color:var(--cobalt);background:var(--cobalt-soft);font-family:var(--font-body);font-size:.82em;font-weight:600;line-height:1.35;vertical-align:.08em;white-space:nowrap}
 .cue{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .person{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid var(--cobalt);color:var(--cobalt);background:var(--cobalt-soft);font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap}
 .person i{font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--cobalt);color:var(--surface);border-radius:999px;padding:2px 7px}
@@ -898,6 +899,8 @@ function renderSession(){
 /** Grundform „verb · Person“ getrennt darstellen: Verb als Wort, Person als eigenes Etikett */
 const PRON={ja:"ich",ty:"du",on:"er",ona:"sie",ono:"es",my:"wir",wy:"ihr",oni:"sie (Plural)",one:"sie (Plural)"};
 function personTag(p){const de=PRON[p]||p;return `<span class="person" aria-label="Form für ${esc(de)}"><i>Form für</i>${esc(de)}</span>`;}
+/** Regeltexte: {ich}, {du} … als Personen-Etikett, damit sie nicht wie normale Wörter im Satz gelesen werden */
+function ruleText(t){return esc(t).replace(/\{([^}]+)\}/g,(m,p)=>`<span class="ptag">${p}</span>`);}
 function cueHtml(base){
   const [w,p]=String(base).split(" · ");
   return `<span class="base">${esc(w)}</span>${p?personTag(p):""}`;
@@ -990,9 +993,9 @@ function renderSheet(){
   return `<div class="scrim" data-act="closesheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="whyT" data-stop="1">
     <span class="grab"></span>
     <div class="label">Regel</div><h2 id="whyT">${esc(r.name)}</h2>
-    <div><div class="label" style="margin-bottom:4px">Warum</div><p>${esc(r.why)}</p></div>
+    <div><div class="label" style="margin-bottom:4px">Warum</div><p>${ruleText(r.why)}</p></div>
     ${note}
-    <div><div class="label" style="margin-bottom:4px">Muster</div><div class="pattern">${esc(r.pattern)}</div></div>
+    <div><div class="label" style="margin-bottom:4px">Muster</div><div class="pattern">${r.pattern.split(" · ").map(ruleText).join("<br>")}</div></div>
     <button class="btn ghost" data-act="stage" data-s="${r.stage}" style="align-self:flex-start;padding-left:0">Was ist ${esc(STAGES[r.stage-1].name==="Verbaspekt"?"der Verbaspekt":STAGES[r.stage-1].name)}? Mit Beispielen →</button>
     <button class="btn secondary" data-act="closesheet">Schließen</button>
   </div></div>`;
