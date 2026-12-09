@@ -1198,8 +1198,8 @@ document.addEventListener("click",e=>{
   switch(a){
     case "tab":VIEW=el.dataset.v;LVLDETAIL=null;render();window.scrollTo(0,0);break;
     case "start":startSession();break;
-    case "quit":SESS=null;save();render();break;
-    case "endsess":SESS=null;VIEW="today";render();break;
+    case "quit":SESS=null;save();render();if(window.krokReload)krokReload();break;
+    case "endsess":SESS=null;VIEW="today";render();if(window.krokReload)krokReload();break;
     case "reveal":SESS.phase="shown";SESS.suggest=0;render();break;
     case "giveup":submitTyped("","");break;
     case "pick":{const c=curCard();SESS.picked=el.dataset.o;SESS.phase="shown";const ok=SESS.picked===c.ref.a;SESS.suggest=ok?3:1;ruleStat(c.rule,ok);render();break;}
@@ -1305,7 +1305,17 @@ if("serviceWorker" in navigator){
   // Neue Version: einmal neu laden, sobald der neue Service Worker übernimmt
   // Beim allerersten Besuch nicht neu laden, nur bei einem echten Update
   const hadController=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadController||reloaded||SESS)return;reloaded=true;location.reload();});
+  // Während einer Session nicht mitten in der Karte neu laden, sondern beim nächsten ruhigen Moment
+  let updatePending=false;
+  window.krokReload=()=>{if(updatePending&&!reloaded){reloaded=true;location.reload();}};
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadController||reloaded)return;updatePending=true;if(!SESS)krokReload();});
+  // iOS lässt die Home-Bildschirm-App oft lange im Hintergrund offen und sucht dann nicht nach Updates.
+  // Darum bei jeder Rückkehr in die App nach einer neuen Version fragen.
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState!=="visible")return;
+    if(updatePending&&!SESS)return krokReload();
+    navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  });
 }
 </script>
 </body>
