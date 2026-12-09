@@ -129,6 +129,11 @@ p{margin:0}
 .gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--ink);text-align:center;color:var(--cobalt)}
 .hint{font-size:14px;color:var(--muted)}
 .base{display:inline-block;background:var(--surface-2);border-radius:8px;padding:2px 8px;font-family:var(--font-display);font-size:17px;color:var(--ink)}
+.cue{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.person{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid var(--cobalt);color:var(--cobalt);background:var(--cobalt-soft);font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap}
+.person i{font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--cobalt);color:var(--surface);border-radius:999px;padding:2px 7px}
+body.kb main.sess{padding-bottom:45vh!important}
+body.kb .card{min-height:0!important}
 .answer{font-family:var(--font-display);font-size:28px;font-weight:600;overflow-wrap:anywhere}
 .end{color:var(--amber);background:var(--amber-soft);border-radius:4px;padding:0 2px}
 .typed{font-size:15px}
@@ -890,9 +895,16 @@ function renderSession(){
     ${SESS.phase==="shown"?rateButtons(c):askControls(c)}
   </main>${renderSheet()}`;
 }
+/** Grundform „verb · Person“ getrennt darstellen: Verb als Wort, Person als eigenes Etikett */
+const PRON={ja:"ich",ty:"du",on:"er",ona:"sie",ono:"es",my:"wir",wy:"ihr",oni:"sie (Plural)",one:"sie (Plural)"};
+function personTag(p){const de=PRON[p]||p;return `<span class="person" aria-label="Form für ${esc(de)}"><i>Form für</i>${esc(de)}</span>`;}
+function cueHtml(base){
+  const [w,p]=String(base).split(" · ");
+  return `<span class="base">${esc(w)}</span>${p?personTag(p):""}`;
+}
 function typeLabel(c,isNew){
   const L={noun_dp:"Deutsch → Polnisch",noun_pd:"Polnisch → Deutsch",verb_pair:"Aspektpaar",verb_conj:"Konjugation",drill:"Grammatik · "+(RULES[c.rule]||{}).name,drill_mc:"Aspekt wählen"}[c.kind];
-  return `<div class="ctype"><span class="label">${esc(L)}</span>${isNew?'<span class="chip on">neu</span>':""}</div>`;
+  return `<div class="ctype"><span class="label">${esc(L).replace(/ -(?=\p{L})/gu,"\u00a0\u2011")}</span>${isNew?'<span class="chip on">neu</span>':""}</div>`;
 }
 function cardBody(c,isNew){
   const r=c.ref, shown=SESS.phase==="shown";
@@ -907,11 +919,11 @@ function cardBody(c,isNew){
     h+=`<div class="prompt">${esc(r.de)}</div>${shown?"":`<p class="hint">Tippe beide Formen: imperfektiv und perfektiv.</p>`}`;
     if(shown)h+=resultBlock("")+`<div class="aspect"><div><span class="asym"><i class="line"></i>imperfektiv · Vorgang</span><span class="answer">${esc(r.impf)}</span></div><div><span class="asym"><i class="pt"></i>perfektiv · Ergebnis</span><span class="answer">${markEnding(r.pf,r.impf)===esc(r.pf)?highlightPrefix(r.pf,r.impf):markEnding(r.pf,r.impf)}</span></div></div>`;
   } else if(c.kind==="verb_conj"){
-    h+=`<div class="prompt">${esc(r.impf)} <span class="muted" style="font-size:20px">· ja</span></div><p class="hint">${esc(r.de)}. Wie heißt „ich …“?</p>`;
+    h+=`<div class="prompt">${esc(r.impf)}</div><div class="cue">${personTag("ja")}</div><p class="hint">${esc(r.de)}</p>`;
     if(shown)h+=resultBlock(`<div class="answer">${markEnding(r.ja,r.impf)}</div><p class="small muted">ty ${esc(r.ty)} · Regel: ${esc(RULES[r.rule].name)}</p>`);
   } else if(c.kind==="drill"){
     const filled=shown?`<span class="gap">${markEnding(r.a,r.base)}</span>`:`<span class="gap">…</span>`;
-    h+=`<div class="prompt sentence">${esc(r.q).replace("___",filled)}</div><div class="row" style="flex-wrap:wrap"><span class="base">${esc(r.base)}</span><span class="hint">${esc(r.de)}</span></div>`;
+    h+=`<div class="prompt sentence">${esc(r.q).replace("___",filled)}</div><div class="cue">${cueHtml(r.base)}</div><p class="hint">${esc(r.de)}</p>`;
     if(shown)h+=resultBlock("")+`<div class="rules"><span class="small muted">${esc(RULES[r.rule].name)}</span></div>`;
   } else if(c.kind==="drill_mc"){
     const filled=shown?`<span class="gap">${esc(r.a)}</span>`:`<span class="gap">…</span>`;
@@ -1242,6 +1254,20 @@ document.addEventListener("keydown",e=>{
   else if(SESS.phase==="ask"&&(e.key===" "||e.key==="Enter")&&curCard().kind==="noun_pd"){e.preventDefault();SESS.phase="shown";render();}
 });
 function bindKeys(){}
+/* iOS: Tastatur verdeckt sonst „Weiß nicht“ und „Prüfen“. Solange ein Eingabefeld aktiv ist,
+   bekommt die Seite unten Platz und die Knopfzeile wird über die Tastatur geschoben. */
+function keepActionsVisible(){
+  const inp=document.activeElement;
+  if(!inp||inp.tagName!=="INPUT"||!inp.closest('form[data-form="type"]'))return;
+  const row=inp.closest("form").querySelector(".row:last-child");if(!row)return;
+  const vv=window.visualViewport;
+  const visBottom=vv?vv.offsetTop+vv.height:window.innerHeight;
+  const over=row.getBoundingClientRect().bottom-(visBottom-12);
+  if(over>0)window.scrollBy({top:over,behavior:"smooth"});
+}
+document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&e.target.closest('form[data-form="type"]')){document.body.classList.add("kb");setTimeout(keepActionsVisible,350);}});
+document.addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;if(!(a&&a.tagName==="INPUT"&&a.closest('form[data-form="type"]')))document.body.classList.remove("kb");},50);});
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>setTimeout(keepActionsVisible,60));
 function focusInput(){const i=document.getElementById("ans");if(i&&SESS&&SESS.phase==="ask"&&!OVERLAY){try{i.focus({preventScroll:true});}catch(e){}}}
 
 async function doExport(){
