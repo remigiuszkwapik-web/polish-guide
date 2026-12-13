@@ -603,7 +603,7 @@ function renderSettings(){
   return `<button class="btn ghost" data-act="tab" data-v="today" style="padding-left:0;align-self:flex-start">← Heute</button>
   <h1>Einstellungen</h1>
   <section class="panel stack"><h3>Neue Karten pro Tag</h3><p class="small muted">Für Wissenskarten reichen 10. Wiederholungen kommen dazu.</p>
-    <div class="opts">${[5,10,15,20].map(n=>`<button data-act="npd" data-n="${n}" aria-pressed="${S.newPerDay===n}">${n}</button>`).join("")}</div></section>
+    <div class="opts">${[5,10,20,50,100].map(n=>`<button data-act="npd" data-n="${n}" aria-pressed="${S.newPerDay===n}">${n}</button>`).join("")}</div></section>
   <section class="panel stack"><h3>Limit pro Kapitel</h3><p class="small muted">Ab dieser Zahl warnt der Import, dass ein Kapitel zu viele Karten bekommt.</p>
     <div class="opts">${[5,10,15].map(n=>`<button data-act="chl" data-n="${n}" aria-pressed="${S.chLimit===n}">${n}</button>`).join("")}</div></section>
   <section class="panel stack"><h3>Rückstand-Bremse</h3><p class="small muted">Sind mehr Wiederholungen überfällig als du neue Karten pro Tag lernst, gibt es nur noch halb so viele neue. Beim Doppelten gar keine, bis der Rückstand abgebaut ist. Die am meisten gefährdeten Karten kommen zuerst.</p>
