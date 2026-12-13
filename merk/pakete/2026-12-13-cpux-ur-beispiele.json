@@ -1,0 +1,558 @@
+[
+{
+"source": {
+"title": "CPUX-UR User Requirements Engineering",
+"author": "UXQB Curriculum 3.2.3",
+"kind": "Kurs"
+},
+"cards": [
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Welche zwei Qualitätsarten unterscheidet CPUX-UR?",
+"back": "Menschzentrierte Qualität: Gebrauchstauglichkeit, Barrierefreiheit, User Experience, Vermeidung von Schaden. Technikzentrierte Qualität: z. B. funktionale Eignung, Performance, Interoperabilität, Zuverlässigkeit, Sicherheit, Wartbarkeit, Portabilität.",
+"note": "Beispiel: Menschzentriert: Die Pflegekraft liest das Gewicht auf einen Blick richtig ab. Technikzentriert: Die Waage sendet den Wert in unter 2 Sekunden ans KIS."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Was ist ein Nutzungsbedürfnis (user need)?",
+"back": "Eine Voraussetzung, die ein Benutzer oder eine Benutzergruppe braucht, um in einem Nutzungskontext ein Ziel zu erreichen. Lösungsunabhängig, nennt nie das System.",
+"note": "Beispiel: Die Pflegekraft muss das Gewicht der letzten Messung kennen, um eine Abweichung zu bemerken. Kein Wort über Waage, Display oder App."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Anforderung vs. Lösung?",
+"back": "Anforderung: Bedingung oder Fähigkeit, die das interaktive System erfüllen muss. Lösung: Eigenschaften des Produkts, die Anforderungen erfüllen.",
+"note": "Beispiel: Anforderung: Der Benutzer muss erkennen können, ob die Messung gespeichert ist. Lösung: ein grüner Haken mit „Gespeichert“ oben rechts."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Was ist ein Wunsch (user want / request)?",
+"back": "Eine subjektive Äußerung einzelner Personen, oft ein Lösungsvorschlag ohne das Bedürfnis dahinter. Wird hinterfragt, nie direkt zur Anforderung.",
+"note": "Beispiel: Ärztin sagt: „Ich will einen Export als Excel.“ Das ist ein Wunsch. Das Bedürfnis dahinter: Sie muss den Gewichtsverlauf kennen, um die Medikamentendosis anzupassen."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Problemraum vs. Lösungsraum?",
+"back": "Problemraum: aktueller Nutzungskontext plus Nutzungsbedürfnisse. Lösungsraum: Nutzungsanforderungen plus künftige Lösungen.",
+"note": "Beispiel: Problemraum: Pflegekräfte schreiben Gewichte heute auf Zettel und tippen sie später ab. Lösungsraum: Die Pflegekraft muss den Wert dem richtigen Patienten zuordnen können, plus z. B. ein Barcode-Scan am Gerät."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "explain",
+"front": "Erkläre die Immunisierungsfalle mit einem Beispiel.",
+"back": "Eine Anforderung schreibt eine bekannte oder ausgedachte Lösung fest. Immunisiert: Heizstufe 1 bis 5 auswählen. Nicht immunisiert: gewünschte Raumtemperatur auswählen.",
+"note": "Beispiel: Ein Lastenheft fordert „Patient per Barcode auswählen“. Damit ist die Lösung schon festgelegt. Besser: „Der Benutzer muss den richtigen Patienten auswählen können.“ Dann sind auch NFC oder eine Liste möglich."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Ist eine UI-Richtlinie eine Nutzungsanforderung?",
+"back": "Nein. Sie ist eine allgemeine Gestaltungsregel, die über viele Kontexte gilt. Weder Nutzungsanforderung noch Marktanforderung noch Lösung.",
+"note": "Beispiel: Richtlinie: Touch-Ziele mindestens 44 px. Das gilt für jedes Gerät. Nutzungsanforderung: Die Pflegekraft muss erkennen können, ob der Patient seit gestern mehr als 2 kg zugenommen hat. Das gilt nur in diesem Kontext."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Auf welchen Normen baut CPUX-UR auf?",
+"back": "ISO 9241-210 (HCD-Prozess), ISO/IEC 25063 (Nutzungskontextbeschreibung), ISO/IEC 25064 (User Needs Report), ISO 25065 (Spezifikation von Nutzungsanforderungen).",
+"note": "Beispiel: Wer die Normen kennt, erkennt Prüfungsbegriffe wieder: 25063 ist die Kontextbeschreibung, 25064 die Liste der Bedürfnisse, 25065 die Anforderungen."
+},
+{
+"chapter": "1 Grundlagen",
+"type": "qa",
+"front": "Welche Kompetenzstufen K1 bis K3 gibt es?",
+"back": "K1 Wissen (nennen, auflisten). K2 Verstehen (erklären, unterscheiden). K3 Anwenden (planen, durchführen, dokumentieren). Die Praxisprüfung prüft vor allem K3.",
+"note": "Beispiel: K1: Nenne die Komponenten des Nutzungskontexts. K2: Erkläre den Unterschied zwischen Ziel und Aufgabe. K3: Leite aus einem Ist-Szenario Bedürfnisse und Anforderungen ab."
+},
+{
+"chapter": "2 Stakeholder und System",
+"type": "qa",
+"front": "Welche Arten von Stakeholder-Anforderungen gibt es?",
+"back": "Gesetzliche und regulatorische, Markt-, organisatorische, domänenspezifische und Nutzungsanforderungen.",
+"note": "Beispiel: Regulatorisch: MDR verlangt eine Gebrauchsanweisung. Markt: günstiger als der Wettbewerb. Organisatorisch: läuft im Klinik-WLAN. Nutzung: Die Pflegekraft muss den Messwert prüfen können, bevor er übertragen wird."
+},
+{
+"chapter": "2 Stakeholder und System",
+"type": "qa",
+"front": "Primäre, sekundäre und indirekte Benutzer?",
+"back": "Primär: erledigen die eigentlichen Aufgaben. Sekundär: Unterstützungsaufgaben wie Admin, Trainer, Servicetechniker. Indirekt: nutzen nur das Ergebnis, z. B. Bankkunde mit Kontoauszug.",
+"note": "Beispiel: Waage im Krankenhaus: Primär die Pflegekraft, die wiegt. Sekundär der Medizintechniker, der kalibriert. Indirekt die Ärztin, die nur den Wert im KIS sieht."
+},
+{
+"chapter": "2 Stakeholder und System",
+"type": "qa",
+"front": "Stakeholder vs. Benutzer vs. Sponsor?",
+"back": "Stakeholder: hat Interesse am System oder ist betroffen. Benutzer: interagiert mit dem System oder nutzt sein Ergebnis. Sponsor: stellt das Budget und entscheidet über die HCD-Ausgaben.",
+"note": "Beispiel: Stakeholder: Klinik-Einkauf, Hygienebeauftragte. Benutzer: Pflegekraft. Sponsor: die Produktleitung bei seca, die das Budget für Interviews freigibt."
+},
+{
+"chapter": "2 Stakeholder und System",
+"type": "qa",
+"front": "Verifikation vs. Validierung?",
+"back": "Verifikation: wurde wie spezifiziert umgesetzt? Beispiel Expertenreview. Validierung: erfüllt es die Anforderungen aus Sicht der Stakeholder? Beispiel Usability-Test mit Benutzern.",
+"note": "Beispiel: Verifikation: Ein Experte prüft, ob der Speichern-Hinweis wie spezifiziert angezeigt wird. Validierung: Im Usability-Test merken Pflegekräfte tatsächlich, dass gespeichert wurde."
+},
+{
+"chapter": "2 Stakeholder und System",
+"type": "qa",
+"front": "Was ist eine Systemanforderung?",
+"back": "Was das technische System können muss. Immer aus Stakeholder-Anforderungen abgeleitet und selbst keine technische Lösung. Die Stakeholder-Anforderungen bleiben danach weiter relevant.",
+"note": "Beispiel: Stakeholder-Anforderung: Die Pflegekraft muss erkennen können, dass der Wert übertragen wurde. Systemanforderung: Das System quittiert die Übertragung ans KIS. Keine Aussage, ob per HL7 oder FHIR."
+},
+{
+"chapter": "2 Stakeholder und System",
+"type": "qa",
+"front": "Was passiert bei Konflikt zwischen Nutzungs- und Marktanforderung?",
+"back": "Nutzungsanforderungen sind Stakeholder-Anforderungen und können kollidieren. Der Konflikt senkt die Priorität, hebt die Anforderung aber nicht auf.",
+"note": "Beispiel: Marketing will 20 Funktionen im Hauptmenü. Die Pflegekraft braucht schnell den Wiegemodus. Beides bleibt bestehen. Das Marketingziel rückt in der Priorität nach hinten."
+},
+{
+"chapter": "2 Stakeholder und System",
+"type": "qa",
+"front": "IREB/CPRE vs. CPUX-UR?",
+"back": "IREB vergibt die allgemeine Requirements-Engineering-Zertifizierung CPRE. CPUX-UR konzentriert sich auf Nutzungsanforderungen.",
+"note": "Beispiel: CPRE: Anforderungen allgemein, z. B. Schnittstellen, Datenbanken. CPUX-UR: nur das, was Benutzer erkennen, auswählen oder eingeben müssen."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "qa",
+"front": "Komponenten des Nutzungskontexts nach ISO 9241-11?",
+"back": "Benutzer, Ziele und Aufgaben, Ressourcen, Umgebung. Das System selbst gehört nicht dazu.",
+"note": "Beispiel: Benutzer: Pflegekraft. Ziel: Gewicht korrekt dokumentiert. Ressource: Patientenarmband. Umgebung: laute Station, Handschuhe, Nachtschicht."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "qa",
+"front": "Was ist der Nutzungskontext für die Gestaltung?",
+"back": "Die Teilmenge des Nutzungskontexts, die das Design unterstützen soll. Ausgeschlossene Gruppen oder Aufgaben werden als out of scope dokumentiert.",
+"note": "Beispiel: Die Waage wird in Kliniken und Arztpraxen genutzt. Das Design deckt nur Kliniken ab. Arztpraxen stehen ausdrücklich als out of scope im Dokument."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "qa",
+"front": "Ziel vs. Aufgabe?",
+"back": "Ziel: beobachtbares Ergebnis nach Abschluss der Aufgabe. Aufgabe: Aktivitäten, um ein bestimmtes Ziel zu erreichen.",
+"note": "Beispiel: Ziel: Das Gewicht steht in der Patientenakte. Aufgabe: Patient wiegen und Wert übertragen."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "qa",
+"front": "Aufgabeninduzierte vs. systeminduzierte Teilaufgaben?",
+"back": "Aufgabeninduziert: tragen zum Ziel bei. Systeminduziert: nötig, aber ohne Beitrag zum Ziel, z. B. Einloggen.",
+"note": "Beispiel: Aufgabeninduziert: Patient auf die Waage stellen, Wert ablesen. Systeminduziert: PIN eingeben, um die Waage zu entsperren."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "cloze",
+"text": "Die Umgebung umfasst {{physische}}, {{soziale (inkl. organisatorische)}} und {{technische}} Bedingungen.",
+"note": "Beispiel: Physisch: Licht, Lärm, Platz. Sozial: Zeitdruck, Teamabsprachen. Technisch: WLAN, KIS-Anbindung."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "qa",
+"front": "Welche zwei Arten von Ressourcen gibt es?",
+"back": "Wiederverwendbar: Geräte, Information, Unterstützung. Verbrauchbar: Zeit, Aufwand, Budget, Material.",
+"note": "Beispiel: Wiederverwendbar: Waage, Kollegin, die hilft. Verbrauchbar: Zeit pro Patient, Desinfektionstücher."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "qa",
+"front": "Wodurch entstehen verschiedene Benutzergruppen?",
+"back": "Durch Unterschiede in Benutzermerkmalen, Aufgaben, Umgebung oder Ressourcen.",
+"note": "Beispiel: Pflegekräfte auf Station und Ernährungsberater in der Ambulanz haben andere Aufgaben und Umgebungen. Deshalb zwei Benutzergruppen."
+},
+{
+"chapter": "3 Nutzungskontext",
+"type": "qa",
+"front": "Zähneputzen: Zahnpasta auftragen, jeder einzelne Zahn, Spülwasser. Was ist was?",
+"back": "Zahnpasta auftragen ist eine Teilaufgabe, jeder Zahn ein Aufgabenobjekt, Spülwasser eine Ressource.",
+"note": "Beispiel: Auf die Waage übertragen: Patient auf die Waage helfen ist eine Teilaufgabe, die Gewichtsmessung des Patienten das Aufgabenobjekt, die Waage eine Ressource."
+},
+{
+"chapter": "4 Aufgabenmodelle",
+"type": "qa",
+"front": "Was enthält ein Aufgabenmodell?",
+"back": "Den Auslöser der Aufgabe, das unterstützte Ziel, die Teilaufgaben in Reihenfolge sowie Vor- und Nachbedingungen.",
+"note": "Beispiel: Auslöser: Visite verlangt das Tagesgewicht. Ziel: Wert in der Akte. Teilaufgaben: Patient holen, wiegen, Wert prüfen, übertragen."
+},
+{
+"chapter": "4 Aufgabenmodelle",
+"type": "cloze",
+"text": "Lebenszyklusphasen im Aufgabenmodell: {{Planen}}, {{Vorbereiten}}, {{Durchführen}}, {{Ergebnis bewerten}}, {{Ergebnis kommunizieren}}.",
+"note": "Beispiel: Planen: Welche Patienten wiege ich heute? Vorbereiten: Waage holen. Durchführen: wiegen. Bewerten: Wert plausibel? Kommunizieren: an Ärztin melden."
+},
+{
+"chapter": "4 Aufgabenmodelle",
+"type": "qa",
+"front": "Vorbedingung vs. Nachbedingung einer Aufgabe?",
+"back": "Vorbedingung: Zustand vor Beginn der Aufgabe. Nachbedingung: das beabsichtigte Ergebnis.",
+"note": "Beispiel: Vorbedingung: Patient kann stehen, Waage ist kalibriert. Nachbedingung: Gewicht dokumentiert."
+},
+{
+"chapter": "4 Aufgabenmodelle",
+"type": "qa",
+"front": "Aufgabenmodell Ist vs. Aufgabenmodell für die Gestaltung?",
+"back": "Ist: heutige Durchführung. Für die Gestaltung: künftig unterstützte Teilaufgaben. Kann mehr oder weniger Teilaufgaben haben und technikbedingte enthalten. Keine Synonyme.",
+"note": "Beispiel: Ist: Wert ablesen, auf Zettel schreiben, später abtippen. Für die Gestaltung: Wert prüfen und direkt übertragen. Die Teilaufgabe „abtippen“ fällt weg, „Patient zuordnen“ kommt dazu."
+},
+{
+"chapter": "4 Aufgabenmodelle",
+"type": "qa",
+"front": "Was ist ein Aufgabenobjekt?",
+"back": "Das, was der Benutzer erstellt, ändert oder prüft. Ist- und Soll-Version unterscheiden sich. Nutzungsanforderungen formen das Soll-Objekt in der UI.",
+"note": "Beispiel: Aufgabenobjekt: die Gewichtskurve des Patienten. Ist: Zahlen in einer Tabelle. Soll: eine Kurve, in der man eine Zunahme sofort erkennt."
+},
+{
+"chapter": "4 Aufgabenmodelle",
+"type": "qa",
+"front": "Typische Fehler bei Aufgabenmodellen?",
+"back": "Zu viele Teilaufgaben (überstrukturiert) und eine Nutzungsanforderung als Teilaufgabe eintragen.",
+"note": "Beispiel: Fehler: „Der Benutzer muss erkennen können, ob gespeichert wurde“ als eigene Teilaufgabe eintragen. Richtig: Diese Anforderung der Teilaufgabe „Wert übertragen“ zuordnen."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Typische Anlässe für eine Nutzungskontextanalyse?",
+"back": "Neues System, Nutzung steigern, Effizienz für eine Gruppe verbessern, Funktionen erweitern, Anforderungen für eine Usability-Evaluation ermitteln.",
+"note": "Beispiel: seca plant eine neue Generation des ID-Displays. Oder: Pflegekräfte nutzen die Übertragung kaum. Beides ist ein Anlass für eine Analyse."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Was ist ein menschzentriertes Qualitätsziel?",
+"back": "Ein beabsichtigtes Ergebnis für Benutzer (Usability, Barrierefreiheit, UX, Schadensvermeidung). Noch keine Anforderung, lässt sich aber als prüfbare quantitative Anforderung formulieren. Der UR-Engineer moderiert die Festlegung.",
+"note": "Beispiel: Qualitätsziel: Pflegekräfte sollen Gewichte ohne Abtippfehler dokumentieren. Später als Anforderung: 95 % der Pflegekräfte übertragen den Wert fehlerfrei beim ersten Versuch."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Was umfasst eine Nutzungskontextanalyse?",
+"back": "Planen, Erheben und Dokumentieren authentischer Kontextinformationen, Bedürfnisse identifizieren, Anforderungen ableiten. Auch User Research genannt, das zusätzlich Usability-Tests umfasst.",
+"note": "Beispiel: Planen, wen man interviewt, Pflegekräfte auf Station begleiten, Szenarien schreiben, Bedürfnisse ableiten, Anforderungen formulieren."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Empirische vs. konstruierte Information vs. Annahme?",
+"back": "Empirisch: Fakten aus Interviews oder Beobachtungen. Konstruiert: daraus abgeleitet, z. B. Personas, Anforderungen, Prototypen. Annahme: alles, was nicht auf Empirie zurückführbar ist.",
+"note": "Beispiel: Empirisch: „Ich wiege nachts, ohne Licht anzumachen.“ Konstruiert: Persona „Nachtschicht-Nina“. Annahme: „Pflegekräfte wollen alles am Tablet machen.“"
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Was ist der Ausgangspunkt fürs Sammeln von Fakten?",
+"back": "Die Annahmen des Teams.",
+"note": "Beispiel: Team glaubt: Pflegekräfte wiegen morgens. Das ist eine Annahme. Im Interview prüft man sie."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Wann wählt man den klassischen Ansatz?",
+"back": "Wenn das Wissen gering oder umstritten ist. Schritte: Konsens herstellen, Benutzergruppenprofile, Fragen festlegen, Daten erheben, analysieren.",
+"note": "Beispiel: Neues Produkt für eine Benutzergruppe, die niemand im Team kennt, z. B. Hebammen in Hausbesuchen."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Wann wählt man den modellbasierten Ansatz, und was ist das Risiko?",
+"back": "Wenn das Team solides Wissen hat: Annahmen listen, Profile, Aufgabenmodelle, Anforderungen antizipieren, fokussierte Forschungsfragen, erheben, analysieren. Risiko bei wenig Empirie: Immunisierungsfalle.",
+"note": "Beispiel: Das Team kennt Stationsabläufe gut. Es skizziert die Aufgabe „Patient wiegen“ vorab und prüft gezielt, ob das Modell stimmt. Risiko: Man findet nur, was man ohnehin erwartet."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Lean UX und Design Thinking im Verhältnis zur Nutzungskontextanalyse?",
+"back": "Lean UX ist vereinbar, die modellbasierte Analyse ist ein guter Start, Hypothesen werden später validiert. Design Thinking ist lösungsorientiert und berücksichtigt Nutzungsanforderungen nur implizit.",
+"note": "Beispiel: Lean UX: Hypothese „Pflegekräfte brauchen einen Verlauf am Gerät“ wird im nächsten Sprint mit einem Prototyp geprüft. Design Thinking: Workshop zu Ideen für die Station."
+},
+{
+"chapter": "5 Planung",
+"type": "qa",
+"front": "Was liefert ein Stakeholder-Workshop zu Beginn?",
+"back": "Forschungsfragen zum Nutzungskontext, die dann in Interviews oder Beobachtungen beantwortet werden.",
+"note": "Beispiel: Workshop mit Produktmanagement und Vertrieb ergibt: Wie dokumentieren Pflegekräfte heute nachts? Diese Frage klärt man dann im Interview."
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Benutzergruppenprofil vs. Rekrutierungs-Screener?",
+"back": "Profil: verallgemeinerte Beschreibung relevanter Merkmale, Fähigkeiten und Einstellungen, ohne festes Format. Screener: Kriterien aus dem Profil plus Prüffragen, zum relevanten Arbeitskontext statt zu Hobbys.",
+"note": "Beispiel: Profil: Pflegekräfte auf Normalstation, 2+ Jahre Erfahrung, wiegen täglich. Screener-Frage: „Wie oft wiegen Sie Patienten pro Woche?“"
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Wie rekrutiert man in einer Organisation, wie bei mehreren?",
+"back": "Eine Organisation: Experten bestimmen Profile, Manager wählen Benutzer aus. Mehrere oder Direktkäufer: Profil, Screener, identifizieren, mit Screener prüfen, einladen.",
+"note": "Beispiel: Eine Klinik: Pflegedienstleitung nennt passende Pflegekräfte. Mehrere Kliniken: Screener verschicken, Antworten prüfen, passende Personen einladen."
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Was ist das Meister-Lehrling-Modell?",
+"back": "Der Benutzer ist der Meister, der Interviewer der Lehrling, der die Aufgaben im Detail lernt. Rollen: Moderator leitet, Protokollant dokumentiert.",
+"note": "Beispiel: Die Pflegekraft zeigt dir den Ablauf, du fragst wie ein Lehrling: „Warum machen Sie das jetzt zuerst?“"
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Wann kontextuelles Interview, wann Beobachtung, wann Fokusgruppe?",
+"back": "Interview: subjektive Sicht auf alle Kontextkomponenten, in der realen Umgebung. Beobachtung: objektive Details der Durchführung. Fokusgruppe: ein Thema aus Sicht verschiedener Benutzer vertiefen.",
+"note": "Beispiel: Interview: Wie erlebt die Pflegekraft das Wiegen? Beobachtung: Wie oft vertippt sie sich wirklich? Fokusgruppe: Wie sehen Station und Ambulanz das Thema Verlauf?"
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Was empfiehlt das Curriculum für Beobachtungen?",
+"back": "Minimal eingreifen, nur Verständnisfragen, natürliche Umgebung. Gibt es noch kein System, die heutigen manuellen Abläufe beobachten. Varianten: strukturiert, im Feld, nicht teilnehmend.",
+"note": "Beispiel: Du stehst im Zimmer, hilfst nicht beim Umlagern und fragst erst danach: „Warum haben Sie zweimal gewogen?“"
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Cultural Probe vs. Tagebuchstudie?",
+"back": "Cultural Probe: Benutzer sammeln selbst Belege wie Fotos oder Notizen. Tagebuchstudie: standardisierte Fragebögen in festen Abständen.",
+"note": "Beispiel: Probe: Pflegekräfte fotografieren eine Woche lang ihre Notizzettel. Tagebuch: Jeden Abend ein kurzer Fragebogen zur Schicht."
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Welche Interviewregeln gelten?",
+"back": "Offene, neutrale Fragen. Geschlossene sparsam. Keine Suggestivfragen. Interview-Checkliste nutzen. Kontext, Bedürfnisse, Wünsche und Ideen trennen. Nach häufigen und seltenen Situationen fragen.",
+"note": "Beispiel: Gut: „Erzählen Sie, wie Sie gestern gewogen haben.“ Schlecht: „Wäre ein Barcode-Scan nicht praktisch?“"
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Typische Fehler von Interviewern?",
+"back": "Unterbrechen, Lösungen vorschlagen, Suggestivfragen oder zu viele geschlossene Fragen stellen.",
+"note": "Beispiel: Die Pflegekraft erzählt, du unterbrichst mit „Da könnten wir doch einen Knopf machen …“. Das ist gleich doppelt falsch."
+},
+{
+"chapter": "6 Erheben",
+"type": "qa",
+"front": "Wie geht man im Interview mit einem Wunsch um?",
+"back": "Hinterfragen, welcher Kontext und welches Bedürfnis dahinter steckt, bevor daraus eine Anforderung wird. Und: Nicht protokollierte Daten sind flüchtig.",
+"note": "Beispiel: Wunsch: „Ich will einen größeren Bildschirm.“ Nachfragen ergibt: Sie kann den Wert aus 2 m Entfernung nicht lesen, während sie den Patienten stützt."
+},
+{
+"chapter": "7 Kontextbeschreibung",
+"type": "qa",
+"front": "Zusammenfassende vs. detaillierte Kontextbeschreibung?",
+"back": "Zusammenfassend: Gruppen, Aufgaben, Ressourcen, Umgebungen. Startpunkt, mischt Fakten und Annahmen. Detailliert: empirische Fakten, narrativ oder modellartig.",
+"note": "Beispiel: Zusammenfassend: Pflegekräfte, Wiegen, Waage, Station. Detailliert: Ist-Szenario aus dem Interview mit Pflegekraft A."
+},
+{
+"chapter": "7 Kontextbeschreibung",
+"type": "qa",
+"front": "Narrative vs. modellartige Beschreibungsformen?",
+"back": "Narrativ: Ist-Szenarien, Personas. Modellartig: Benutzergruppenprofile, Aufgabenmodelle, User Journey Maps, Affinitätsdiagramme, Zielkataloge.",
+"note": "Beispiel: Narrativ: „Nina wiegt um 5 Uhr …“. Modellartig: ein Aufgabenmodell mit 6 Teilaufgaben oder eine Journey Map der Nachtschicht."
+},
+{
+"chapter": "7 Kontextbeschreibung",
+"type": "qa",
+"front": "Was ist ein Ist-Szenario?",
+"back": "Eine Erzählung, wie Benutzer ihre Aufgaben heute erledigen. Hauptquelle für Bedürfnisse. Ein Szenario pro Interview, kein Transkript, beschreibt den heutigen Kontext.",
+"note": "Beispiel: „Um 5 Uhr wiegt Nina drei Patienten, schreibt die Werte auf ihren Handschuh und tippt sie nach der Übergabe ins KIS.“"
+},
+{
+"chapter": "7 Kontextbeschreibung",
+"type": "qa",
+"front": "Ist ein Nutzungsszenario eine Nutzungskontextbeschreibung?",
+"back": "Nein. Es beschreibt die beabsichtigte künftige Nutzung des zu gestaltenden Systems.",
+"note": "Beispiel: Nutzungsszenario: „Nina stellt den Patienten auf die Waage, prüft den Namen auf dem Display und bestätigt. Der Wert steht sofort in der Akte.“"
+},
+{
+"chapter": "7 Kontextbeschreibung",
+"type": "qa",
+"front": "Was gilt für Personas?",
+"back": "Fiktiv, aber realistisch und auf empirischen Daten. Primär: Hauptgruppe. Sekundär: zusätzliche Bedürfnisse, ebenfalls empirisch. Proto-Personas als Annahme kennzeichnen. 2 bis 5 pro Gruppe. Screener basieren auf Profilen, nicht auf Personas.",
+"note": "Beispiel: Primär: Nina, Pflegekraft Nachtschicht. Sekundär: Tom, Medizintechniker, der kalibriert. Beide aus Interviews, keine Erfindung."
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "cloze",
+"text": "Die drei Typen von Nutzungsbedürfnissen: {{Informationsbedürfnis}}, {{Ressourcenbedürfnis}}, {{Kompetenzbedürfnis}}.",
+"note": "Beispiel: Information: muss das letzte Gewicht kennen. Ressource: muss das Patientenarmband haben. Kompetenz: muss wissen, wie man einen sturzgefährdeten Patienten sicher wiegt."
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "cloze",
+"text": "Syntax Informationsbedürfnis: Die <Benutzergruppe> {{muss <Information> wissen}}, {{um zu <entscheiden / auszuführen>}}.",
+"note": "Beispiel: Die Pflegekraft muss das letzte Gewicht des Patienten wissen, um eine starke Zunahme zu bemerken."
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "cloze",
+"text": "Syntax Ressourcen- und Kompetenzbedürfnis: Die <Benutzergruppe> {{muss <Ressource / Kompetenz> haben}}, um zu <entscheiden / auszuführen>.",
+"note": "Beispiel: Die Pflegekraft muss das Patientenarmband haben, um den Patienten eindeutig zuzuordnen."
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "qa",
+"front": "Qualitätskriterien eines Nutzungsbedürfnisses?",
+"back": "Besteht aus Voraussetzung plus beabsichtigtem Ergebnis. Ist durch den Nutzungskontext begründet. Nennt nie das System.",
+"note": "Beispiel: Gut: „Die Pflegekraft muss wissen, ob der Wert übertragen wurde, um nicht doppelt zu dokumentieren.“ Schlecht: „… braucht eine Bestätigung auf dem Display.“"
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "qa",
+"front": "Welche Formulierungen sind als Bedürfnis ungültig?",
+"back": "muss können, braucht die Möglichkeit, braucht eine Liste. Das sind Fähigkeiten im System oder Lösungen.",
+"note": "Beispiel: Ungültig: „Die Pflegekraft muss das Gewicht übertragen können.“ Gültig: „Die Pflegekraft muss wissen, ob der Wert übertragen wurde, um …“"
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "qa",
+"front": "Wie identifiziert man Bedürfnisse systematisch?",
+"back": "Die Kontextbeschreibung Satz für Satz durchgehen: beabsichtigte Ergebnisse finden, dann ihre Voraussetzungen. Nummerieren (UN1, UN2 …). Fehler vermeiden: Aufgabe nur wiederholen oder Lösung vorschlagen.",
+"note": "Beispiel: Satz im Szenario: „Nina fragt die Kollegin, ob Herr M. schon gewogen wurde.“ Ergebnis: Doppeltes Wiegen vermeiden. Voraussetzung: wissen, wer heute schon gewogen wurde."
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "qa",
+"front": "Der Kunde muss die Rechnung haben, um sie zu prüfen. Welcher Typ?",
+"back": "Ressourcenbedürfnis.",
+"note": "Beispiel: Weitere Beispiele: Die Pflegekraft muss die Waage haben (Ressource). Sie muss das Gewicht von gestern wissen (Information)."
+},
+{
+"chapter": "8 Nutzungsbedürfnisse",
+"type": "qa",
+"front": "Bedürfnis vs. Wunsch in einer Kontextbeschreibung?",
+"back": "Bedürfnisse stecken implizit in der Kontextbeschreibung und gelten für eine Gruppe. Wünsche sind subjektive Äußerungen einzelner und lassen sich nicht direkt in Anforderungen übertragen.",
+"note": "Beispiel: Wunsch einer Pflegekraft: „Ich will eine App fürs Handy.“ Bedürfnis der Gruppe: Sie muss wissen, wer heute schon gewogen wurde."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Qualitative vs. quantitative Nutzungsanforderung?",
+"back": "Qualitativ: was Benutzer erkennen, auswählen oder eingeben müssen; aus Bedürfnissen abgeleitet, Basis fürs Interaktionsdesign. Quantitativ: geforderte Ausprägung von Usability, Barrierefreiheit, UX, Schadensvermeidung; meist Abnahmekriterien.",
+"note": "Beispiel: Qualitativ: Mit dem System muss die Pflegekraft erkennen können, ob der Wert übertragen wurde. Quantitativ: 95 % der Pflegekräfte schaffen das Übertragen in unter 10 Sekunden."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "cloze",
+"text": "Syntax qualitativ: {{Mit dem System muss der Benutzer}} <was> {{erkennen / auswählen / eingeben}} können, optional unter <Bedingung>.",
+"note": "Beispiel: Mit dem System muss die Pflegekraft erkennen können, welche Patienten heute noch nicht gewogen wurden."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Leitfrage zur Ableitung einer qualitativen Anforderung?",
+"back": "Was muss der Benutzer im System erkennen, auswählen oder eingeben, um das Bedürfnis zu erfüllen?",
+"note": "Beispiel: Bedürfnis: muss das letzte Gewicht wissen. Frage: Was muss sie dafür erkennen? Anforderung: Mit dem System muss die Pflegekraft das letzte gemessene Gewicht erkennen können."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Qualitätskriterien für Nutzungsanforderungen?",
+"back": "Beruhen auf Bedürfnissen, nennen keine Produkteigenschaften, folgen der Syntax, nennen eine Benutzergruppe, sind nicht vage (nicht: muss benutzbar sein).",
+"note": "Beispiel: Schlecht: „Die Waage muss intuitiv sein.“ Schlecht: „Ein grüner Button zeigt die Übertragung.“ Gut: „Mit dem System muss die Pflegekraft erkennen können, ob der Wert übertragen wurde.“"
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Was bedeutet Rückverfolgbarkeit?",
+"back": "Jede qualitative Anforderung (UR1 …) führt auf ein oder mehrere Bedürfnisse (UN) und auf Kontextinformationen zurück.",
+"note": "Beispiel: UR3 „erkennen, ob übertragen“ geht auf UN2 „muss wissen, ob übertragen wurde, um nicht doppelt zu dokumentieren“ zurück, und das auf Szenario A."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Direkte vs. indirekte Quellen qualitativer Anforderungen?",
+"back": "Direkt: Nutzungsbedürfnisse. Indirekt: Marktanforderungen, Heuristiken, Dialogprinzipien.",
+"note": "Beispiel: Heuristik „Sichtbarkeit des Systemstatus“ führt indirekt zur Anforderung „erkennen, ob gespeichert“. Direkt kommt sie aus dem Bedürfnis der Pflegekraft."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Bestandteile einer quantitativen Nutzungsanforderung?",
+"back": "Stakeholder, Benutzergruppe, Anteil der Benutzer, Aufgabe oder Nutzungsobjekt, Maß wie Zeit, Fehlerrate oder Genauigkeit, Bedingungen. Beispiel: 95 % der Benutzer schaffen X in 10 Sekunden.",
+"note": "Beispiel: Die Produktleitung fordert: 90 % der Pflegekräfte ordnen den Patienten beim ersten Versuch richtig zu, im Nachtdienst, ohne Einweisung."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Woran prüft man einen quantitativen Zielwert?",
+"back": "Am Bedürfnis, das ihn rechtfertigt. Sonst ist er willkürlich.",
+"note": "Beispiel: „In 3 Sekunden“ ohne Begründung ist willkürlich. Begründet: Die Pflegekraft hält den Patienten fest und kann nur kurz aufs Display schauen."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Wie wichtig ist eine einzelne Nutzungsanforderung?",
+"back": "Hängt von der Benutzergruppe ab. Eine einzelne kann wichtiger sein als viele andere. Qualitativ oder quantitativ sagt nichts über die Relevanz.",
+"note": "Beispiel: Für Pflegekräfte auf Station ist „Patient richtig zuordnen“ kritisch. Ein Fehler landet in der falschen Akte. Diese eine Anforderung wiegt mehr als zehn Komfortfunktionen."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Was tun bei widersprüchlichen Bedürfnissen?",
+"back": "Keines löschen. Für alle Anforderungen ableiten, einen Kompromiss suchen, die Folgen jeder Option bewerten.",
+"note": "Beispiel: Pflege will schnell wiegen, Ärztin will jede Messung kommentiert haben. Kompromiss: Kommentar optional, nur bei auffälliger Änderung."
+},
+{
+"chapter": "9 Nutzungsanforderungen",
+"type": "qa",
+"front": "Wie strukturiert man Nutzungsanforderungen?",
+"back": "Im Aufgabenmodell für die Gestaltung nach Lebenszyklusphasen. Jede Anforderung wird einer Teilaufgabe zugeordnet.",
+"note": "Beispiel: Teilaufgabe „Wert prüfen“: UR4 letztes Gewicht erkennen. Teilaufgabe „Wert übertragen“: UR5 erkennen, ob übertragen."
+},
+{
+"chapter": "10 Konsolidieren",
+"type": "qa",
+"front": "Wie läuft ein Konsolidierungsworkshop?",
+"back": "5 bis 15 Benutzer pro Gruppe, eine Gruppe pro Workshop, gern Teilnehmer der Interviews. Ziel: Anforderungen sind richtig, vollständig und relevant.",
+"note": "Beispiel: 10 Pflegekräfte der Station in einem Workshop. Sie gehen die Anforderungsliste durch und sagen, was fehlt oder unwichtig ist."
+},
+{
+"chapter": "10 Konsolidieren",
+"type": "qa",
+"front": "Was fragt man im Kano-Verfahren?",
+"back": "Pro Anforderung: Wie fühlen Sie sich, wenn sie umgesetzt ist, und wie, wenn nicht? Fünf Antwortoptionen. Ausgewertet wird durch Zählen der Stimmen je Kategorie, ohne Statistik.",
+"note": "Beispiel: „Wie fänden Sie es, wenn die Waage das letzte Gewicht anzeigt? Und wenn nicht?“ Antworten: gefällt mir, erwarte ich, egal, nehme ich hin, stört mich."
+},
+{
+"chapter": "10 Konsolidieren",
+"type": "qa",
+"front": "Die fünf Kano-Kategorien?",
+"back": "Basis (must-be): selbstverständlich. Leistung (one-dimensional): erfüllt zufrieden, fehlt unzufrieden. Begeisterung (attractive): begeistert, fehlt egal. Indifferent: egal. Rückweisung (reverse): stört, wenn vorhanden.",
+"note": "Beispiel: Basis: Wert wird korrekt übertragen. Leistung: je schneller, desto besser. Begeisterung: Verlauf als Kurve am Gerät. Indifferent: Farbwahl des Gehäuses. Rückweisung: Pflicht-Login vor jeder Messung."
+},
+{
+"chapter": "10 Konsolidieren",
+"type": "qa",
+"front": "Wie priorisiert man mit den Projektmitgliedern?",
+"back": "Zuerst nach Nutzerrelevanz (z. B. Kano), dann Kosten und Stakeholder. Prio 1: aktuelle Version. Prio 2: nächste. Prio 3: später. Prio 4: out of scope. Nicht Umgesetztes kommt auf die Product Roadmap.",
+"note": "Beispiel: Prio 1: Patient zuordnen, Übertragung erkennen. Prio 2: Verlauf am Gerät. Prio 3: Sprachsteuerung. Prio 4: Kalorienrechner."
+},
+{
+"chapter": "10 Konsolidieren",
+"type": "qa",
+"front": "Reicht Priorisierung nach Kosten oder Quick Wins?",
+"back": "Nein. Kano-artige Modelle stellen den Nutzerwert in den Mittelpunkt und schaffen Konsens aus Nutzersicht.",
+"note": "Beispiel: Quick Win „Farbe ändern“ ist billig, hilft der Pflegekraft aber nicht. Kano zeigt: Das Zuordnen ist eine Basisanforderung und muss zuerst rein."
+},
+{
+"chapter": "10 Konsolidieren",
+"type": "qa",
+"front": "Wie präsentiert man Ergebnisse an Stakeholder?",
+"back": "Mit modellartigen Darstellungen wie Aufgabenmodellen, Journey Maps, Zielkatalogen. Ist-Szenarien bleiben die vollständige, anonymisierte Dokumentation. Nicht: alle Szenarien vorlesen, Quick Wins fürs Altsystem, Wünsche statt Anforderungen.",
+"note": "Beispiel: Für die Geschäftsführung: eine Journey Map der Nachtschicht mit den drei größten Problemen. Die 12 Ist-Szenarien liegen anonymisiert im Anhang."
+},
+{
+"chapter": "10 Konsolidieren",
+"type": "explain",
+"front": "Der Product Owner will eine teure Anforderung streichen. Wie reagierst du?",
+"back": "Die zugrunde liegenden Bedürfnisse und den Kontext erklären, Nutzen und Risiken zeigen, die Folgen der Nicht-Umsetzung benennen. Umsetzung empfehlen oder über die Roadmap auf mehrere Releases verteilen.",
+"note": "Beispiel: „Ohne die Patientenzuordnung landen Gewichte in falschen Akten. Das ist ein Sicherheitsrisiko. Wir können sie in Release 2 bringen, wenn Release 1 zu knapp ist.“"
+}
+]
+}
+]

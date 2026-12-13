@@ -502,13 +502,15 @@ function renderPreview(){
     <div>${g.cards.map((c,ci)=>`<label class="prev">
       <input type="checkbox" data-act="sel" data-g="${gi}" data-c="${ci}" ${c.sel&&!c.err?"checked":""} ${c.err?"disabled":""}>
       <div class="stack" style="gap:2px;min-width:0">
-        <span class="small muted">${esc(c.chapter||"Ohne Kapitel")} · ${TYPE_LABEL[c.type]||"?"}${c.type==="cloze"&&gapCount(c.text)>1?" · "+gapCount(c.text)+" Lücken":""}</span>
+        <span class="small muted">${esc(c.chapter||"Ohne Kapitel")} · ${TYPE_LABEL[c.type]||"?"}${c.type==="cloze"&&gapCount(c.text)>1?" · "+gapCount(c.text)+" Lücken":""}${c.upd?" · aktualisiert vorhandene Karte":""}</span>
         <span class="t">${c.type==="cloze"?clozeHTML(c.text,-1,true):fmt(c.front)}</span>
         ${c.type!=="cloze"&&c.back?`<span class="small muted">${fmt(c.back)}</span>`:""}
         ${c.err?`<span class="small" style="color:var(--bad)">${esc(c.err)}</span>`:""}
         ${c.dup&&!c.err?`<span class="small muted">Schon in deiner Bibliothek</span>`:""}
       </div></label>`).join("")}</div></section>`;}).join("")}
-  <button class="btn" data-act="doimport" ${sel?"":"disabled"}>${sel} ${sel===1?"Karte":"Karten"} hinzufügen</button>`;
+  ${(()=>{const up=gs.reduce((a,g)=>a+g.cards.filter(c=>c.sel&&!c.err&&c.upd).length,0);const nw=gs.reduce((a,g)=>a+g.cards.filter(c=>c.sel&&!c.err&&!c.upd).reduce((b,c)=>b+(c.type==="cloze"?gapCount(c.text):1),0),0);
+    const lab=[nw?nw+" "+(nw===1?"Karte":"Karten")+" hinzufügen":"",up?up+" aktualisieren":""].filter(Boolean).join(", ");
+    return `<button class="btn" data-act="doimport" ${nw+up?"":"disabled"}>${lab||"Nichts ausgewählt"}</button>`;})()}`;
 }
 function extractJSON(t){
   t=String(t||"").trim().replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"").trim();
@@ -531,11 +533,16 @@ function parseImport(text){
       if(!TYPE_LABEL[x.type])x.err="Unbekannter Kartentyp „"+x.type+"“.";
       else if(x.type==="cloze"&&!gapCount(x.text))x.err="Lückentext ohne {{Lücke}}.";
       else if(x.type!=="cloze"&&(!x.front||!x.back))x.err="Vorderseite oder Rückseite fehlt.";
+      if(!x.err&&match){const old=findSame(match.id,x);if(old&&((x.type!=="cloze"&&old.back!==x.back)||(x.note&&old.note!==x.note))){x.upd=old.id;x.dup=false;x.sel=true;}}
       return x;
     });
     return {src:{title,author:o.source.author||"",kind:o.source.kind||"Buch",note:o.source.note||""},match:match?match.id:null,cards};
   });
   return groups;
+}
+/* Gleiche Karte in derselben Quelle: gleiche Vorderseite, bei Lückentext gleicher Text */
+function findSame(src,x){
+  return Object.values(S.cards).find(c=>c.src===src&&c.type===x.type&&(x.type==="cloze"?c.text===x.text:c.front===x.front));
 }
 function makeCard(src,ch,type,f){
   const now=Date.now();
@@ -548,16 +555,24 @@ function makeCard(src,ch,type,f){
 }
 let ORD=0;
 function doImport(){
-  let n=0,lastSrc=null;
+  let n=0,u=0,lastSrc=null;
   if(IMP.pack)(S.packs||(S.packs={}))[IMP.pack]=Date.now();
   IMP.groups.forEach(g=>{
     const chosen=g.cards.filter(c=>c.sel&&!c.err);if(!chosen.length)return;
     let id=g.match;
     if(!id){id=uid();S.sources[id]={id,title:g.src.title,author:g.src.author,kind:g.src.kind,note:g.src.note,created:Date.now()};}
-    chosen.forEach(c=>{n+=makeCard(id,c.chapter,c.type,c);});
+    chosen.forEach(c=>{
+      const old=g.match&&findSame(id,c);
+      if(old){
+        // Inhalt aktualisieren, Lernstand bleibt (gleiche ID)
+        Object.values(S.cards).filter(x=>x.id===old.id||(old.grp&&x.grp===old.grp)).forEach(x=>{if(x.type!=="cloze")x.back=c.back;x.note=c.note||x.note||"";if(c.chapter)x.ch=c.chapter;});
+        u++;
+      }else n+=makeCard(id,c.chapter,c.type,c);
+    });
     lastSrc=id;
   });
-  IMP=null;save();toast(n+" "+(n===1?"Karte":"Karten")+" hinzugefügt");
+  IMP=null;save();
+  toast([n?n+" "+(n===1?"Karte":"Karten")+" hinzugefügt":"",u?u+" "+(u===1?"Karte":"Karten")+" aktualisiert":""].filter(Boolean).join(", ")||"Nichts geändert");
   VIEW="lib";SRC=lastSrc;render();window.scrollTo(0,0);
 }
 const DEMO={source:{title:"Beispiel: Wie Erinnern funktioniert",author:"Merk",kind:"Thema"},cards:[
